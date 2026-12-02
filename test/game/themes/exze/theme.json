@@ -1,0 +1,435 @@
+{
+  "id": "exze",
+  "name": "Catchinko",
+  "racerNoun": "cat",
+  "shells": [
+    {
+      "id": "R1",
+      "art": "shells/R1.png"
+    },
+    {
+      "id": "C6",
+      "art": "shells/C6.png"
+    },
+    {
+      "id": "C1",
+      "art": "shells/C1.png"
+    },
+    {
+      "id": "C10",
+      "art": "shells/C10.png"
+    },
+    {
+      "id": "C7",
+      "art": "shells/C7.png"
+    },
+    {
+      "id": "C4",
+      "art": "shells/C4.png"
+    },
+    {
+      "id": "C5",
+      "art": "shells/C5.png"
+    },
+    {
+      "id": "C2",
+      "art": "shells/C2.png"
+    }
+  ],
+  "rares": [
+    {
+      "id": "R1",
+      "name": "Pinky",
+      "art": "rares/R1.png",
+      "owner": "exzerothree",
+      "ownerId": "244202497"
+    },
+    {
+      "id": "R2",
+      "name": "Calp",
+      "art": "rares/R2.png",
+      "owner": "kelp",
+      "ownerId": "422476671"
+    },
+    {
+      "id": "R3",
+      "name": "CatOrCat",
+      "art": "rares/R3.png",
+      "owner": "prof",
+      "ownerId": "73907864"
+    },
+    {
+      "id": "R4",
+      "name": "Metacat",
+      "art": "rares/R4.png",
+      "owner": "metametts",
+      "ownerId": "939842088"
+    },
+    {
+      "id": "R5",
+      "name": "WildWaterCat",
+      "art": "rares/R5.png",
+      "owner": "wildwatergoddess",
+      "ownerId": "865986774"
+    },
+    {
+      "id": "R6",
+      "name": "LilKoolaidCat",
+      "art": "rares/R6.png",
+      "owner": "lilkoolaidtv",
+      "ownerId": "51846535"
+    },
+    {
+      "id": "R7",
+      "name": "IreneCatler",
+      "art": "rares/R7.png",
+      "owner": "irene_adler__",
+      "ownerId": ""
+    },
+    {
+      "id": "R8",
+      "name": "Cjatt",
+      "art": "rares/R8.png",
+      "owner": "fjoell",
+      "ownerId": "427672313"
+    },
+    {
+      "id": "R9",
+      "name": "PhoebeParryCat",
+      "art": "rares/R9.png",
+      "owner": "phoebeparryqueen",
+      "ownerId": "652365694"
+    },
+    {
+      "id": "R10",
+      "name": "GhostieCat",
+      "art": "rares/R10.png",
+      "owner": "ghostinthenoice",
+      "ownerId": "134268657"
+    }
+  ],
+  "accessories": [],
+  "rareAccessories": [],
+  "style": {
+    "font": "SourGummy-Light.ttf",
+    "panel": "rgba(60,22,38,.92)",
+    "ground": "#f3e1d0",
+    "line": "rgba(255,172,255,.26)",
+    "machine": "#cf6792",
+    "machineEdge": "#8d2f5c",
+    "peg": "#efa6c8",
+    "accent": "#FFACFF",
+    "glow": "rgba(141,47,92,.28)",
+    "ink": "#ffd9f2",
+    "inkDim": "#f0c4ea",
+    "title": "#FFACFF",
+    "finish": "#8d2f5c",
+    "goal": "#57cf63",
+    "goalEdge": "#2f9d4a",
+    "goalInk": "#15401d",
+    "goalSoft": "rgba(87,207,99,.16)",
+    "goalLine": "rgba(87,207,99,.44)"
+  },
+  "testers": [
+    {
+      "id": "TAshOfCat",
+      "name": "AshOfCat",
+      "art": "testers/AshOfCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TBaseline",
+      "name": "Baseline",
+      "art": "testers/Baseline.png",
+      "owner": ""
+    },
+    {
+      "id": "TCalp",
+      "name": "Calp",
+      "art": "testers/Calp.png",
+      "owner": ""
+    },
+    {
+      "id": "TCat-a-Cat",
+      "name": "Cat-a-Cat",
+      "art": "testers/Cat-a-Cat.png",
+      "owner": ""
+    },
+    {
+      "id": "TCatAnnouncer",
+      "name": "CatAnnouncer",
+      "art": "testers/CatAnnouncer.png",
+      "owner": ""
+    },
+    {
+      "id": "TCatFromCanada",
+      "name": "CatFromCanada",
+      "art": "testers/CatFromCanada.png",
+      "owner": ""
+    },
+    {
+      "id": "TCatOne",
+      "name": "CatOne",
+      "art": "testers/CatOne.png",
+      "owner": ""
+    },
+    {
+      "id": "TCatOrCat",
+      "name": "CatOrCat",
+      "art": "testers/CatOrCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TCatstaPeet",
+      "name": "CatstaPeet",
+      "art": "testers/CatstaPeet.png",
+      "owner": ""
+    },
+    {
+      "id": "TCatTato",
+      "name": "CatTato",
+      "art": "testers/CatTato.png",
+      "owner": ""
+    },
+    {
+      "id": "TCattyWizard",
+      "name": "CattyWizard",
+      "art": "testers/CattyWizard.png",
+      "owner": ""
+    },
+    {
+      "id": "TCatWifeX",
+      "name": "CatWifeX",
+      "art": "testers/CatWifeX.png",
+      "owner": ""
+    },
+    {
+      "id": "TChaosKitten",
+      "name": "ChaosKitten",
+      "art": "testers/ChaosKitten.png",
+      "owner": ""
+    },
+    {
+      "id": "TCjatt",
+      "name": "Cjatt",
+      "art": "testers/Cjatt.png",
+      "owner": ""
+    },
+    {
+      "id": "TDebug",
+      "name": "Debug",
+      "art": "testers/Debug.png",
+      "owner": ""
+    },
+    {
+      "id": "TEnziCat",
+      "name": "EnziCat",
+      "art": "testers/EnziCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TEvanderCat",
+      "name": "EvanderCat",
+      "art": "testers/EvanderCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TGhostieCat",
+      "name": "GhostieCat",
+      "art": "testers/GhostieCat.png",
+      "owner": ""
+    },
+    {
+      "id": "THitless",
+      "name": "Hitless",
+      "art": "testers/Hitless.png",
+      "owner": ""
+    },
+    {
+      "id": "TIreneCatler",
+      "name": "IreneCatler",
+      "art": "testers/IreneCatler.png",
+      "owner": ""
+    },
+    {
+      "id": "TJCatX",
+      "name": "JCatX",
+      "art": "testers/JCatX.png",
+      "owner": ""
+    },
+    {
+      "id": "TKittyStrawberry",
+      "name": "KittyStrawberry",
+      "art": "testers/KittyStrawberry.png",
+      "owner": ""
+    },
+    {
+      "id": "TLastCatvastator",
+      "name": "LastCatvastator",
+      "art": "testers/LastCatvastator.png",
+      "owner": ""
+    },
+    {
+      "id": "TLilKoolaidCat",
+      "name": "LilKoolaidCat",
+      "art": "testers/LilKoolaidCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TMarathon",
+      "name": "Marathon",
+      "art": "testers/Marathon.png",
+      "owner": ""
+    },
+    {
+      "id": "TMetaCat",
+      "name": "MetaCat",
+      "art": "testers/MetaCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TMicoCat",
+      "name": "MicoCat",
+      "art": "testers/MicoCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TMidCAT",
+      "name": "MidCAT",
+      "art": "testers/MidCAT.png",
+      "owner": ""
+    },
+    {
+      "id": "TMikiri",
+      "name": "Mikiri",
+      "art": "testers/Mikiri.png",
+      "owner": ""
+    },
+    {
+      "id": "TNibiruCat",
+      "name": "NibiruCat",
+      "art": "testers/NibiruCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TPaarlJr",
+      "name": "PaarlJr",
+      "art": "testers/PaarlJr.png",
+      "owner": ""
+    },
+    {
+      "id": "TPB",
+      "name": "PB",
+      "art": "testers/PB.png",
+      "owner": ""
+    },
+    {
+      "id": "TPhoebeParryCat",
+      "name": "PhoebeParryCat",
+      "art": "testers/PhoebeParryCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TPinky",
+      "name": "Pinky",
+      "art": "testers/Pinky.png",
+      "owner": ""
+    },
+    {
+      "id": "TScadu",
+      "name": "Scadu",
+      "art": "testers/Scadu.png",
+      "owner": ""
+    },
+    {
+      "id": "TSnowball",
+      "name": "Snowball",
+      "art": "testers/Snowball.png",
+      "owner": ""
+    },
+    {
+      "id": "TSpeedrun",
+      "name": "Speedrun",
+      "art": "testers/Speedrun.png",
+      "owner": ""
+    },
+    {
+      "id": "TSplits",
+      "name": "Splits",
+      "art": "testers/Splits.png",
+      "owner": ""
+    },
+    {
+      "id": "TTimesave",
+      "name": "Timesave",
+      "art": "testers/Timesave.png",
+      "owner": ""
+    },
+    {
+      "id": "TWellThatCat",
+      "name": "WellThatCat",
+      "art": "testers/WellThatCat.png",
+      "owner": ""
+    },
+    {
+      "id": "TWildWaterCat",
+      "name": "WildWaterCat",
+      "art": "testers/WildWaterCat.png",
+      "owner": ""
+    }
+  ],
+  "parts": {
+    "canvas": 240,
+    "head": {
+      "x": 44,
+      "y": 64,
+      "w": 160,
+      "h": 136
+    },
+    "layers": [
+      {
+        "id": "head",
+        "art": [
+          "parts/head/C1.png",
+          "parts/head/C2.png",
+          "parts/head/C3.png",
+          "parts/head/C4.png",
+          "parts/head/C5.png",
+          "parts/head/C6.png",
+          "parts/head/C7.png",
+          "parts/head/C8.png",
+          "parts/head/C9.png",
+          "parts/head/C10.png"
+        ],
+        "tint": true
+      },
+      {
+        "id": "face",
+        "art": [
+          "parts/face/Face1.png",
+          "parts/face/Face2.png",
+          "parts/face/Face3.png",
+          "parts/face/Face4.png",
+          "parts/face/Face5.png"
+        ]
+      },
+      {
+        "id": "hat",
+        "art": [
+          "parts/hat/Hat1.png",
+          "parts/hat/Hat2.png",
+          "parts/hat/Hat3.png",
+          "parts/hat/Hat4.png",
+          "parts/hat/Hat5.png",
+          "parts/hat/Hat6.png",
+          "parts/hat/Hat7.png",
+          "parts/hat/Hat8.png",
+          "parts/hat/Hat9.png",
+          "parts/hat/Hat10.png",
+          "parts/hat/Hat11.png",
+          "parts/hat/Hat12.png"
+        ]
+      }
+    ]
+  }
+}

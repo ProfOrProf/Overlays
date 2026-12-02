@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catchinko Test</title>
+<style>
+:root{
+  --ink:#efe6d6; --ink-dim:#b3a68f; --ink-faint:#6f665a; --grace:#f0b13c;
+  --panel:#0c0a09; --field:#141110; --line:rgba(179,144,80,.22); --bad:#c2544a;
+  --serif:"Palatino Linotype",Palatino,"Book Antiqua","Iowan Old Style",Georgia,serif;
+}
+html,body{margin:0;background:#070606;color:var(--ink);font-family:var(--serif);font-weight:400}
+::selection{background:rgba(240,177,60,.25)}
+header{padding:34px 16px 22px;text-align:center}
+h1{margin:0;font-weight:400;font-size:30px;letter-spacing:.14em}
+.kicker{margin-top:10px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--grace)}
+.lede{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:15px;line-height:1.75;letter-spacing:.02em;color:var(--ink-dim)}
+.lede em{color:var(--ink-faint)}
+#shell{position:relative;width:100%;max-width:1920px;margin:26px auto 0;aspect-ratio:16/9;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+#shell iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:#1a0d14}
+ul.notes{max-width:760px;margin:26px auto 0;padding:0 16px 10px;list-style:none;font-size:14px;line-height:1.95;letter-spacing:.02em;color:var(--ink-dim)}
+ul.notes li::before{content:"—";color:var(--grace);margin-right:11px}
+footer{padding:30px 16px 54px;text-align:center;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Catchinko</h1>
+  <div class="kicker">Rolling test &middot; not a release</div>
+</header>
+
+<p class="lede">
+  A knockout drop with no engine behind it. The field, the rounds and the cut are faked in the page
+  so the thing can be looked at. <em>It loops on its own: eighteen cats, four rounds, then it opens
+  the chute again.</em>
+</p>
+
+<div id="shell"><iframe id="game" src="game/index.html" title="Catchinko"></iframe></div>
+
+<ul class="notes">
+  <li>The goal is a green floor now, not a dashed line, and it says how many places are left</li>
+  <li>Left fills as cats land, right holds the ones already out</li>
+  <li>Between rounds every cat is named, green or grey</li>
+  <li>Brick and bone under the pink, which is the part most worth arguing about</li>
+</ul>
+
+<footer>ProfGames</footer>
+
+<script>
+(function () {
+  var shell = document.getElementById("shell");
+  var game = document.getElementById("game");
+  function fit() {
+    var k = shell.clientWidth / 1920;
+    game.style.transform = "scale(" + k + ")";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+})();
+</script>
+</body>
+</html>

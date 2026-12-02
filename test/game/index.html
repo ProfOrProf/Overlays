@@ -1,0 +1,916 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Profchinko</title>
+<style>
+:root{
+  --ink:#efe6d6; --ink-dim:#b3a68f; --ink-faint:#6f665a; --grace:#f0b13c;
+  --panel:#0c0a09; --field:#141110; --line:rgba(179,144,80,.22); --bad:#c2544a;
+  --serif:"Palatino Linotype",Palatino,"Book Antiqua","Iowan Old Style",Georgia,serif;
+  --title:var(--ink); --glow:rgba(240,177,60,.45);
+  --goal:#4fc95f; --goal-ink:#9fe9a6; --goal-soft:rgba(79,201,95,.16); --goal-line:rgba(79,201,95,.42);
+  --course-w:760px;
+}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;color:var(--ink);font-family:var(--serif);font-weight:400}
+#stage{position:absolute;left:calc(50% - var(--course-w)/2);top:0;width:var(--course-w);height:1080px;opacity:0;transition:opacity .5s}
+#stage.on{opacity:1}
+#frame{position:absolute;inset:0;background:var(--panel);border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:2px}
+canvas{position:absolute;left:0;top:0}
+#banner{position:absolute;left:0;right:0;top:0;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(var(--panel) 70%,rgba(0,0,0,0));z-index:3}
+#title{font-size:36px;letter-spacing:.12em;color:var(--title);text-shadow:0 0 18px var(--glow)}
+#sub{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-top:6px}
+#sub b{font-weight:400;color:var(--grace)}
+#lobby{position:absolute;left:0;right:0;top:110px;bottom:0;padding:24px 28px;display:none;flex-wrap:wrap;align-content:flex-start;gap:14px 10px;z-index:2}
+#lobby.on{display:flex}
+.entrant{width:108px;text-align:center;font-size:13px;letter-spacing:.08em;color:var(--ink-dim);animation:pop .4s ease-out}
+.entrant canvas{position:static;width:84px;height:auto;display:block;margin:0 auto 6px}
+.entrant.rare{color:var(--grace)}
+.entrant div,#crown .who{text-shadow:0 0 3px rgba(7,6,6,.95),0 0 1px rgba(7,6,6,.95)}
+.empty{font-style:italic;color:var(--ink-faint);letter-spacing:.08em;margin:40px auto}
+#crown{position:absolute;left:0;right:0;top:0;bottom:0;padding-top:300px;background:rgba(7,6,6,.82);text-align:center;display:none;z-index:4}
+#crown.on{display:block;animation:pop .5s ease-out}
+#crown canvas{position:static;width:240px;height:auto;filter:drop-shadow(0 0 30px var(--glow))}
+#crown .who{font-size:46px;letter-spacing:.1em;margin-top:18px;color:var(--title)}
+#crown .what{font-size:15px;letter-spacing:.34em;text-transform:uppercase;color:var(--grace);margin-top:10px}
+#crown .what.stray{color:var(--ink-dim);font-style:italic;text-transform:none;letter-spacing:.12em;font-size:20px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.side{position:absolute;top:0;bottom:0;width:calc(50% - var(--course-w)/2);display:none;flex-direction:column;align-items:center;padding:26px 0;box-sizing:border-box;z-index:2}
+.side.on{display:flex}
+#through{left:0}
+#outs{right:0}
+.side h2{margin:0 0 14px;font-size:17px;font-weight:400;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-dim)}
+#through h2{color:var(--goal-ink)}
+.side .tally{font-size:40px;letter-spacing:.06em;color:var(--ink);margin-bottom:16px}
+#through .tally{color:var(--goal-ink)}
+.side .list{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:10px 8px;width:86%;overflow:hidden}
+.chip{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:2px;font-size:14px;letter-spacing:.06em;max-width:46%;animation:pop .35s ease-out}
+.chip canvas{position:static;width:30px;height:auto;display:block}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#through .chip{background:var(--goal-soft);border:1px solid var(--goal-line)}
+#outs .chip{background:rgba(0,0,0,.22);border:1px solid var(--line)}
+#roster{position:absolute;inset:0;background-color:#120910;background-image:linear-gradient(var(--panel),var(--panel));display:none;flex-direction:column;align-items:center;justify-content:center;z-index:5}
+#roster.on{display:flex;animation:pop .4s ease-out}
+#roster .big{font-size:58px;letter-spacing:.2em;text-transform:uppercase;color:var(--title);margin-bottom:10px}
+#roster .note{font-size:16px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:40px}
+#roster .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:1500px}
+#roster .tile{display:flex;align-items:center;gap:9px;width:270px;padding:9px 14px 9px 9px;border-radius:2px;box-sizing:border-box;font-size:17px;letter-spacing:.05em}
+#roster .tile canvas{position:static;width:40px;height:auto;display:block}
+#roster .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roster .tile.in{background:var(--goal-soft);border:1px solid var(--goal-line)}
+#roster .tile.gone{background:rgba(0,0,0,.3);border:1px solid var(--line);opacity:.66}
+#roster .tile.gone canvas{filter:grayscale(1)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame"></div>
+  <canvas id="view" width="760" height="1080"></canvas>
+  <div id="banner"><div id="title"></div><div id="sub"></div></div>
+  <div id="lobby"></div>
+  <div id="crown"></div>
+</div>
+<div class="side" id="through"><h2>Through</h2><div class="tally"></div><div class="list"></div></div>
+<div class="side" id="outs"><h2>Still Falling</h2><div class="tally"></div><div class="list"></div></div>
+<div id="roster"></div>
+<script src="vendor/matter.min.js"></script>
+<script src="fake_chinko.js"></script>
+<script>
+(() => {
+  const W = 760, H = 1080, R = 24, WALL = 40, TICK = 1000 / 60;
+  const ROUND_CAP_TICKS = 150 * 60, CLEAR = 2 * R + 22;
+  const POOL = ["pegs", "squares", "ramps", "gears", "windmills", "diamonds", "pistons", "sliders", "bumpers", "pendulums", "conveyors", "wheel", "trampolines", "spinbars"];
+  const SECTIONS_PER_ROUND = [22, 19, 17, 14];
+  const params = new URLSearchParams(location.search);
+  const watchOnly = params.get("watch") === "1";
+  const stage = document.getElementById("stage");
+  const view = document.getElementById("view");
+  const ctx = view.getContext("2d");
+  const title = document.getElementById("title");
+  const sub = document.getElementById("sub");
+  const lobby = document.getElementById("lobby");
+  const crown = document.getElementById("crown");
+  const throughPanel = document.getElementById("through");
+  const outsPanel = document.getElementById("outs");
+  const roster = document.getElementById("roster");
+  let lastSidesKey = "";
+  let lastRosterKey = "";
+  const { Engine, Bodies, Body, Composite, Query } = Matter;
+
+  const look = {
+    ground: "#f4e3d2", machine: "#c8707e", machineEdge: "#8e3b4d",
+    peg: "#e09aa6", glow: "rgba(142,59,77,.22)", finish: "#8e3b4d", ink: "#3a2a28", accent: "#e26f8e",
+    goal: "#4fc95f", goalEdge: "#2f9d4a", goalInk: "#17431f",
+    font: "'Palatino Linotype', Palatino, Georgia, serif",
+  };
+
+  let state = null;
+  let sim = null;
+  let themeLoaded = "";
+  let lastLobbyKey = "";
+  let lastCrownKey = "";
+  const sprites = new Map();
+  const images = new Map();
+  const nameColors = new Map();
+  const TWITCH_DEFAULT_COLORS = ["#FF0000", "#0000FF", "#008000", "#B22222", "#FF7F50", "#9ACD32", "#FF4500", "#2E8B57", "#DAA520", "#D2691E", "#5F9EA0", "#1E90FF", "#FF69B4", "#8A2BE2", "#00FF7F"];
+  let parts = null;
+  let chatSeq = 0;
+  let chatMisses = 0;
+
+  function remembered(login) {
+    try { return localStorage.getItem("profchinko.color." + login) || ""; } catch (e) { return ""; }
+  }
+
+  function remember(login, color) {
+    nameColors.set(login, color);
+    try { localStorage.setItem("profchinko.color." + login, color); } catch (e) {}
+  }
+
+  function defaultColor(login) {
+    if (!login) return look.ink;
+    const n = login.charCodeAt(0) + login.charCodeAt(login.length - 1);
+    return TWITCH_DEFAULT_COLORS[n % TWITCH_DEFAULT_COLORS.length];
+  }
+
+  function nameColor(racer) {
+    if (racer.bot && racer.color) return racer.color;
+    const keys = [racer.login || racer.name || ""].filter(Boolean).map(k => k.toLowerCase());
+    for (const k of keys) if (nameColors.has(k)) return nameColors.get(k);
+    for (const k of keys) { const c = remembered(k); if (c) return c; }
+    return defaultColor(keys[0] || "");
+  }
+
+  async function pollChat() {
+    if (chatMisses > 5) return;
+    try {
+      const r = await fetch("/api/chat?since=" + chatSeq, { cache: "no-store" });
+      if (!r.ok) { chatMisses++; }
+      else {
+        chatMisses = 0;
+        const j = await r.json();
+        chatSeq = j.seq || chatSeq;
+        for (const m of j.messages || []) {
+          if (!m.color || (m.platform && m.platform !== "twitch")) continue;
+          const who = (m.login || m.display || "").toLowerCase();
+          if (who) remember(who, m.color);
+        }
+      }
+    } catch (e) { chatMisses++; }
+    setTimeout(pollChat, 3000);
+  }
+
+  function rngFrom(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  async function loadTheme(id) {
+    themeLoaded = id;
+    try {
+      const t = await (await fetch("themes/" + id + "/theme.json", { cache: "no-store" })).json();
+      parts = t.parts || null;
+      const st = t.style || {};
+      const root = document.documentElement.style;
+      const css = { panel: "--panel", line: "--line", ink: "--ink", inkDim: "--ink-dim", accent: "--grace", title: "--title", glow: "--glow", goal: "--goal", goalInk: "--goal-ink", goalSoft: "--goal-soft", goalLine: "--goal-line" };
+      for (const k in css) if (st[k]) root.setProperty(css[k], st[k]);
+      for (const k of ["ground", "machine", "machineEdge", "peg", "glow", "finish", "ink", "accent", "goal", "goalEdge", "goalInk"]) if (st[k]) look[k] = st[k];
+      if (st.font) {
+        const face = new FontFace("ThemeFace", "url(themes/" + id + "/" + st.font + ")");
+        document.fonts.add(await face.load());
+        root.setProperty("--serif", "ThemeFace, " + getComputedStyle(document.documentElement).getPropertyValue("--serif"));
+        look.font = "ThemeFace, " + look.font;
+      }
+    } catch (e) {}
+  }
+
+  function image(src) {
+    if (!images.has(src)) {
+      const img = new Image();
+      img.src = src;
+      images.set(src, img);
+    }
+    return images.get(src);
+  }
+
+  function canvasOf(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function tinted(img, color) {
+    const c = canvasOf(img.naturalWidth, img.naturalHeight);
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = "multiply";
+    g.globalAlpha = 0.75;
+    g.fillStyle = color;
+    g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "color";
+    g.globalAlpha = 0.45;
+    g.fillRect(0, 0, c.width, c.height);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(img, 0, 0);
+    return c;
+  }
+
+  function builtSprite(racer) {
+    const color = nameColor(racer);
+    const key = racer.parts.join("|") + "|" + color;
+    if (sprites.has(key)) return sprites.get(key);
+    const imgs = racer.parts.map(p => image("themes/" + state.theme + "/" + p));
+    if (imgs.some(i => !i.complete || !i.naturalWidth)) return null;
+    const full = canvasOf(imgs[0].naturalWidth, imgs[0].naturalHeight);
+    const g = full.getContext("2d");
+    const tints = state.tintLayers || [];
+    imgs.forEach((img, i) => g.drawImage(tints[i] ? tinted(img, color) : img, 0, 0));
+    const a = g.getImageData(0, 0, full.width, full.height).data;
+    let x0 = full.width, y0 = full.height, x1 = 0, y1 = 0;
+    for (let y = 0; y < full.height; y++) for (let x = 0; x < full.width; x++) {
+      if (a[(y * full.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < x0) return null;
+    const c = canvasOf(x1 - x0 + 1, y1 - y0 + 1);
+    c.getContext("2d").drawImage(full, -x0, -y0);
+    const head = parts && parts.head ? parts.head : { x: x0, y: y0, w: c.width, h: c.height };
+    c.head = { x: head.x - x0, y: head.y - y0, w: head.w, h: head.h };
+    sprites.set(key, c);
+    return c;
+  }
+
+  function sprite(racer) {
+    if (racer.parts && racer.parts.length) return builtSprite(racer);
+    const key = racer.art + "|" + racer.hue;
+    if (sprites.has(key)) return sprites.get(key);
+    const img = image("themes/" + state.theme + "/" + racer.art);
+    if (!img.complete || !img.naturalWidth) return null;
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    if (racer.hue >= 0) {
+      g.globalCompositeOperation = "multiply";
+      g.fillStyle = "hsl(" + racer.hue + ",72%,64%)";
+      g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = "destination-in";
+      g.drawImage(img, 0, 0);
+    }
+    sprites.set(key, c);
+    return c;
+  }
+
+  function layoutFor(round, rand) {
+    const count = SECTIONS_PER_ROUND[Math.min(round, SECTIONS_PER_ROUND.length - 1)];
+    const bag = [];
+    const out = [];
+    while (out.length < count) {
+      if (!bag.length) {
+        bag.push(...POOL);
+        for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      }
+      let pick = bag.findIndex(k => k !== out[out.length - 1] && !(out.length === 0 && (k === "pistons" || k === "pendulums")));
+      if (pick < 0) pick = 0;
+      out.push(bag.splice(pick, 1)[0]);
+      if (out.length % 4 === 0 && out.length < count) out.push("funnel");
+    }
+    out.push("funnel");
+    return out;
+  }
+
+  function build(sections, rand) {
+    const statics = [];
+    const movers = [];
+    let y = 250;
+    const inner = W - 2 * WALL;
+    const add = (body, kind) => { body.plugin = { kind }; statics.push(body); return body; };
+    const spin = (body, speed) => movers.push({ body, kind: "spin", speed, angle: body.angle });
+    const slide = (body, ax, ay, period, phase) => movers.push({ body, kind: "slide", x0: body.position.x, y0: body.position.y, ax, ay, period, phase });
+    const conveyors = [];
+
+    function gear(x, gy, radius, teeth) {
+      const parts = [Bodies.circle(x, gy, radius * 0.78)];
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        parts.push(Bodies.rectangle(x + Math.cos(a) * radius * 0.86, gy + Math.sin(a) * radius * 0.86, radius * 0.34, radius * 0.4, { angle: a }));
+      }
+      const body = Body.create({ parts, isStatic: true, friction: 0.05 });
+      body.plugin = { kind: "gear" };
+      statics.push(body);
+      return body;
+    }
+
+    const reach = b => Math.max(...b.parts.flatMap(part => part.vertices.map(v => Math.hypot(v.x - b.position.x, v.y - b.position.y))));
+    let prevBottom = 210;
+
+    for (const kind of sections) {
+      const mark = statics.length;
+      const moverMark = movers.length;
+      if (kind === "pegs") {
+        const rows = 5 + Math.floor(rand() * 2);
+        const first = WALL + CLEAR + 10;
+        const span = inner - 2 * (CLEAR + 10);
+        const cols = 7;
+        const gap = span / (cols - 1);
+        for (let r = 0; r < rows; r++) {
+          const n = r % 2 ? cols - 1 : cols;
+          const offset = r % 2 ? gap / 2 : 0;
+          for (let i = 0; i < n; i++) {
+            if (rand() < 0.12) continue;
+            add(Bodies.circle(first + offset + i * gap, y, 10, { isStatic: true, restitution: 0.6 }), "peg");
+          }
+          y += 74;
+        }
+        y += 40;
+      } else if (kind === "ramps") {
+        for (let i = 0; i < 3; i++) {
+          const left = i % 2 === 0;
+          const w = inner * (0.6 + rand() * 0.08);
+          const angle = (left ? 1 : -1) * (0.32 + rand() * 0.08);
+          add(Bodies.rectangle(left ? WALL + w / 2 - 10 : W - WALL - w / 2 + 10, y, w, 18, { isStatic: true, angle, friction: 0.01, chamfer: { radius: 8 } }), "bar");
+          y += 175;
+        }
+        y += 40;
+      } else if (kind === "gears") {
+        const pair = rand() < 0.6;
+        const radius = pair ? 96 : 130;
+        y += radius;
+        if (pair) {
+          const speed = 0.018 + rand() * 0.01;
+          spin(gear(WALL + inner * 0.28, y, radius, 10), speed);
+          spin(gear(WALL + inner * 0.72, y + 60, radius, 10), -speed);
+          y += 60;
+        } else {
+          spin(gear(W / 2, y, radius, 12), (rand() < 0.5 ? -1 : 1) * (0.014 + rand() * 0.008));
+        }
+        y += radius + 110;
+      } else if (kind === "squares") {
+        for (let r = 0; r < 2; r++) {
+          const n = r % 2 ? 2 : 3;
+          for (let i = 0; i < n; i++) {
+            const x = WALL + inner * ((i + 1) / (n + 1));
+            const sq = add(Bodies.rectangle(x, y, 84, 84, { isStatic: true, chamfer: { radius: 10 } }), "square");
+            spin(sq, (i % 2 ? -1 : 1) * (0.03 + rand() * 0.02));
+          }
+          y += 170;
+        }
+        y += 20;
+      } else if (kind === "windmills") {
+        for (let i = 0; i < 2; i++) {
+          const x = WALL + inner * (i % 2 ? 0.68 : 0.32);
+          const len = 230;
+          const cross = Body.create({
+            parts: [Bodies.rectangle(x, y, len, 18, { chamfer: { radius: 8 } }), Bodies.rectangle(x, y, 18, len, { chamfer: { radius: 8 } })],
+            isStatic: true,
+          });
+          cross.plugin = { kind: "windmill" };
+          statics.push(cross);
+          spin(cross, (i % 2 ? -1 : 1) * (0.022 + rand() * 0.01));
+          y += 210;
+        }
+        y += 30;
+      } else if (kind === "diamonds") {
+        for (let r = 0; r < 3; r++) {
+          const offset = r % 2 ? 1 : 0;
+          const left = WALL + CLEAR + 34;
+          const pitch = (inner - 2 * (CLEAR + 34)) / 3;
+          for (let i = 0; i < 4 - offset; i++) {
+            const x = left + (offset ? pitch / 2 : 0) + i * pitch;
+            add(Bodies.rectangle(x, y, 46, 46, { isStatic: true, angle: Math.PI / 4, restitution: 0.5, chamfer: { radius: 6 } }), "diamond");
+          }
+          y += 110;
+        }
+        y += 30;
+      } else if (kind === "pistons") {
+        for (let i = 0; i < 3; i++) {
+          const left = i % 2 === 0;
+          const len = inner * 0.5;
+          const x = left ? WALL + len / 2 - len * 0.45 : W - WALL - len / 2 + len * 0.45;
+          const p = add(Bodies.rectangle(x, y, len, 30, { isStatic: true, angle: left ? 0.22 : -0.22, chamfer: { radius: 10 } }), "piston");
+          slide(p, (left ? 1 : -1) * len * 0.45, 0, 150 + Math.floor(rand() * 60), rand() * Math.PI * 2);
+          y += 150;
+        }
+        y += 40;
+      } else if (kind === "sliders") {
+        for (let i = 0; i < 2; i++) {
+          const box = add(Bodies.rectangle(W / 2 - inner * 0.15, y, 150, 30, { isStatic: true, angle: i % 2 ? -0.3 : 0.3, chamfer: { radius: 12 } }), "slider");
+          slide(box, inner * 0.3, 0, 200 + Math.floor(rand() * 80), rand() * Math.PI * 2);
+          y += 150;
+        }
+        y += 40;
+      } else if (kind === "bumpers") {
+        for (let r = 0; r < 3; r++) {
+          const n = r % 2 ? 2 : 3;
+          const left = WALL + CLEAR + 30;
+          const pitch = (inner - 2 * (CLEAR + 30)) / 2;
+          for (let i = 0; i < n; i++) {
+            const x = left + (r % 2 ? pitch / 2 : 0) + i * pitch;
+            add(Bodies.circle(x, y, 30, { isStatic: true, restitution: 1.1 }), "bumper");
+          }
+          y += 140;
+        }
+        y += 20;
+      } else if (kind === "pendulums") {
+        for (let i = 0; i < 2; i++) {
+          const len = 150;
+          const px = W / 2 + (i % 2 ? 40 : -40);
+          const head = add(Bodies.rectangle(px, y + len, 120, 40, { isStatic: true, chamfer: { radius: 14 } }), "hammer");
+          movers.push({ body: head, kind: "swing", px, py: y, len, amp: 0.85, period: 170 + Math.floor(rand() * 60), phase: rand() * Math.PI * 2 });
+          y += len + 110;
+        }
+        y += 30;
+      } else if (kind === "conveyors") {
+        for (let i = 0; i < 3; i++) {
+          const left = i % 2 === 0;
+          const w = inner * 0.62;
+          const belt = add(Bodies.rectangle(left ? WALL + w / 2 - 10 : W - WALL - w / 2 + 10, y, w, 20, { isStatic: true, angle: left ? 0.08 : -0.08, friction: 0.2, chamfer: { radius: 10 } }), "conveyor");
+          belt.plugin.dir = left ? 1 : -1;
+          conveyors.push(belt);
+          y += 160;
+        }
+        y += 40;
+      } else if (kind === "wheel") {
+        y += 170;
+        const spokes = [0, Math.PI / 3, (2 * Math.PI) / 3].map(a => Bodies.rectangle(W / 2, y, 300, 18, { angle: a, chamfer: { radius: 8 } }));
+        const wheel = Body.create({ parts: spokes, isStatic: true });
+        wheel.plugin = { kind: "wheel" };
+        statics.push(wheel);
+        spin(wheel, (rand() < 0.5 ? -1 : 1) * (0.012 + rand() * 0.006));
+        y += 170 + 60;
+      } else if (kind === "trampolines") {
+        for (let i = 0; i < 4; i++) {
+          const left = i % 2 === 0;
+          const x = left ? WALL + CLEAR + 90 + rand() * 60 : W - WALL - CLEAR - 90 - rand() * 60;
+          add(Bodies.rectangle(x, y, 120, 16, { isStatic: true, angle: left ? 0.42 : -0.42, restitution: 1.0, chamfer: { radius: 8 } }), "trampoline");
+          y += 130;
+        }
+        y += 30;
+      } else if (kind === "spinbars") {
+        for (let r = 0; r < 2; r++) {
+          for (const f of r % 2 ? [0.35, 0.65] : [0.2, 0.5, 0.8]) {
+            const bar = add(Bodies.rectangle(WALL + inner * f, y, 120, 14, { isStatic: true, chamfer: { radius: 7 } }), "spinbar");
+            spin(bar, (f < 0.5 ? 1 : -1) * (0.05 + rand() * 0.02));
+          }
+          y += 130;
+        }
+        y += 20;
+      } else if (kind === "funnel") {
+        const mouth = 150;
+        const half = (inner - mouth) / 2;
+        add(Bodies.rectangle(WALL + half / 2, y, half + 30, 18, { isStatic: true, angle: 0.42, chamfer: { radius: 8 } }), "bar");
+        add(Bodies.rectangle(W - WALL - half / 2, y, half + 30, 18, { isStatic: true, angle: -0.42, chamfer: { radius: 8 } }), "bar");
+        y += 180;
+      }
+      const fresh = statics.slice(mark);
+      const freshMovers = movers.slice(moverMark);
+      const spinning = new Set(freshMovers.filter(m => m.kind === "spin").map(m => m.body));
+      const swinging = new Map(freshMovers.filter(m => m.kind === "swing").map(m => [m.body, m]));
+      const extent = b => {
+        if (swinging.has(b)) { const m = swinging.get(b); return [m.py + m.len * Math.cos(m.amp) - reach(b), m.py + m.len + reach(b)]; }
+        if (spinning.has(b)) { const r = reach(b); return [b.position.y - r, b.position.y + r]; }
+        return [b.bounds.min.y, b.bounds.max.y];
+      };
+      if (fresh.length) {
+        const top = Math.min(...fresh.map(b => extent(b)[0]));
+        const shift = Math.max(0, prevBottom + CLEAR - top);
+        if (shift > 0) {
+          for (const b of fresh) Body.translate(b, { x: 0, y: shift });
+          for (const m of freshMovers) { if (m.kind === "slide") m.y0 += shift; if (m.kind === "swing") m.py += shift; }
+          y += shift;
+        }
+        prevBottom = Math.max(...fresh.map(b => extent(b)[1]));
+        y = Math.max(y, prevBottom + 20);
+      }
+    }
+    const finishY = Math.max(y, prevBottom + CLEAR) + 80;
+    const height = finishY + 60;
+    add(Bodies.rectangle(WALL / 2, height / 2, WALL, height * 2, { isStatic: true }), "wall");
+    add(Bodies.rectangle(W - WALL / 2, height / 2, WALL, height * 2, { isStatic: true }), "wall");
+    return { statics, movers, conveyors, finishY, height };
+  }
+
+  function moveMachines(tick) {
+    for (const m of sim.course.movers) {
+      if (m.kind === "spin") {
+        m.angle += m.speed;
+        Body.setAngle(m.body, m.angle, true);
+      } else if (m.kind === "swing") {
+        const a = m.amp * Math.sin((tick / m.period) * Math.PI * 2 + m.phase);
+        Body.setPosition(m.body, { x: m.px + Math.sin(a) * m.len, y: m.py + Math.cos(a) * m.len }, true);
+        Body.setAngle(m.body, -a, true);
+      } else {
+        const s = (Math.sin((tick / m.period) * Math.PI * 2 + m.phase) + 1) / 2;
+        Body.setPosition(m.body, { x: m.x0 + m.ax * s, y: m.y0 + m.ay * s }, true);
+      }
+    }
+  }
+
+  function startRound(s) {
+    const rand = rngFrom(s.seed);
+    const engine = Engine.create({ gravity: { x: 0, y: 0.7 } });
+    const course = build(layoutFor(s.round, rand), rand);
+    for (const b of course.statics) for (const part of b.parts) part.frictionStatic = 0;
+    Composite.add(engine.world, course.statics);
+    const alive = s.alive.slice();
+    const byId = new Map(s.racers.map(r => [r.id, r]));
+    const bodies = new Map();
+    const cols = Math.min(alive.length, 9);
+    alive.forEach((id, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = WALL + 50 + col * ((W - 2 * WALL - 100) / Math.max(cols - 1, 1)) + (rand() - 0.5) * 16;
+      const body = Bodies.circle(x, 120 + row * 60, R, { restitution: 0.45, friction: 0.01, frictionStatic: 0, frictionAir: 0.012, density: 0.002, label: id });
+      Body.setVelocity(body, { x: (rand() - 0.5) * 3, y: 0 });
+      bodies.set(id, body);
+    });
+    Composite.add(engine.world, [...bodies.values()]);
+    sim = {
+      roundId: s.roundId, final: s.final, keep: s.keep, engine, course, bodies, byId, tick: 0,
+      landed: [], rand, camera: 0, acc: 0, last: performance.now(), done: false, posted: false, out: new Set(),
+    };
+  }
+
+  function step() {
+    sim.tick++;
+    moveMachines(sim.tick);
+    Engine.update(sim.engine, TICK);
+    if (sim.course.conveyors.length) {
+      const cats = [...sim.bodies.values()];
+      for (const belt of sim.course.conveyors) {
+        for (const hit of Query.collides(belt, cats)) {
+          const cat = hit.bodyA.parent === belt || hit.bodyA === belt ? hit.bodyB.parent : hit.bodyA.parent;
+          Body.setVelocity(cat, { x: cat.velocity.x + (belt.plugin.dir * 3.4 - cat.velocity.x) * 0.25, y: cat.velocity.y });
+        }
+      }
+    }
+    for (const [id, body] of sim.bodies) {
+      if (body.position.y > sim.course.finishY) {
+        sim.landed.push(id);
+        sim.flashTick = sim.tick;
+        Composite.remove(sim.engine.world, body);
+        sim.bodies.delete(id);
+        continue;
+      }
+      if (body.position.x < WALL - 10 || body.position.x > W - WALL + 10) Body.setPosition(body, { x: W / 2, y: body.position.y - 40 });
+    }
+    const enough = sim.final ? sim.landed.length >= 1 : sim.landed.length >= sim.keep;
+    if ((enough || sim.tick >= ROUND_CAP_TICKS) && !sim.done) finishRound();
+  }
+
+  function finishRound() {
+    sim.done = true;
+    const rest = [...sim.bodies.entries()].sort((a, b) => b[1].position.y - a[1].position.y).map(e => e[0]);
+    const order = sim.landed.concat(rest);
+    if (!sim.final) rest.forEach(id => sim.out.add(id));
+    if (watchOnly || sim.posted) return;
+    sim.posted = true;
+    fetch("result", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roundId: sim.roundId, order }) }).catch(() => {});
+  }
+
+  function goalFlash() {
+    const since = sim.tick - (sim.flashTick || -999);
+    return since >= 0 && since < 26 ? 1 - since / 26 : 0;
+  }
+
+  function drawGoal() {
+    const y = sim.course.finishY, h = sim.course.height - y, x = WALL, w = W - 2 * WALL;
+    const flash = goalFlash();
+    ctx.fillStyle = look.goal;
+    ctx.fillRect(x, y, w, h);
+    if (flash > 0) {
+      ctx.save();
+      ctx.globalAlpha = flash * 0.55;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+    ctx.fillStyle = look.goalEdge;
+    ctx.fillRect(x, y - 7, w, 7);
+    const step = 26;
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = look.goalEdge;
+    for (let i = 0; i * step < w; i += 2) ctx.fillRect(x + i * step, y, Math.min(step, w - i * step), 7);
+    ctx.restore();
+    const need = sim.final ? 1 : sim.keep;
+    ctx.font = "600 34px " + look.font;
+    ctx.textAlign = "center";
+    ctx.fillStyle = look.goalInk;
+    ctx.fillText(sim.final ? "FIRST ONE HOME" : sim.landed.length + " / " + need + " THROUGH",
+                 W / 2, y + Math.min(h, 90) * 0.62);
+  }
+
+  function path(vertices) {
+    ctx.beginPath();
+    vertices.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y));
+    ctx.closePath();
+  }
+
+  function drawMachine(b) {
+    const kind = b.plugin && b.plugin.kind;
+    if (kind === "wall") return;
+    if (kind === "peg") {
+      ctx.fillStyle = look.peg;
+      ctx.beginPath();
+      ctx.arc(b.position.x, b.position.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    const parts = b.parts.length > 1 ? b.parts.slice(1) : [b];
+    ctx.fillStyle = look.machine;
+    ctx.strokeStyle = look.machineEdge;
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = look.glow;
+    ctx.shadowBlur = 14;
+    if (kind === "gear") {
+      for (const p of parts.slice(1)) { path(p.vertices); ctx.fill(); ctx.stroke(); }
+      const hub = parts[0];
+      ctx.beginPath();
+      ctx.arc(hub.position.x, hub.position.y, hub.circleRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = look.machineEdge;
+      ctx.globalAlpha = 0.5;
+      for (let i = 0; i < 4; i++) {
+        const a = b.angle + (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.arc(hub.position.x + Math.cos(a) * hub.circleRadius * 0.5, hub.position.y + Math.sin(a) * hub.circleRadius * 0.5, hub.circleRadius * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(hub.position.x, hub.position.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    if (kind === "hammer") {
+      const m = sim.course.movers.find(x => x.body === b);
+      if (m) {
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(m.px, m.py);
+        ctx.lineTo(b.position.x, b.position.y);
+        ctx.stroke();
+        ctx.fillStyle = look.machineEdge;
+        ctx.beginPath();
+        ctx.arc(m.px, m.py, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (kind === "bumper") {
+      ctx.beginPath();
+      ctx.arc(b.position.x, b.position.y, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(b.position.x, b.position.y, 17, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      return;
+    }
+    for (const p of parts) { path(p.vertices); ctx.fill(); ctx.stroke(); }
+    ctx.shadowBlur = 0;
+    if (kind === "conveyor") {
+      ctx.save();
+      ctx.translate(b.position.x, b.position.y);
+      ctx.rotate(b.angle);
+      ctx.strokeStyle = look.machineEdge;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 2;
+      const w = b.bounds.max.x - b.bounds.min.x;
+      const shift = ((sim.tick * 1.6) % 28) * b.plugin.dir;
+      for (let x = -w / 2 + 14; x < w / 2 - 14; x += 28) {
+        const cx = x + shift;
+        if (cx < -w / 2 + 8 || cx > w / 2 - 8) continue;
+        ctx.beginPath();
+        ctx.moveTo(cx - 4 * b.plugin.dir, -5);
+        ctx.lineTo(cx + 4 * b.plugin.dir, 0);
+        ctx.lineTo(cx - 4 * b.plugin.dir, 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (kind === "windmill" || kind === "square" || kind === "wheel" || kind === "spinbar") {
+      ctx.fillStyle = look.machineEdge;
+      ctx.beginPath();
+      ctx.arc(b.position.x, b.position.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (!sim) return;
+    const lead = [...sim.bodies.values()].map(b => b.position.y).sort((a, b) => b - a);
+    const need = sim.final ? 1 : sim.keep;
+    const filled = need > 0 ? Math.min(1, sim.landed.length / need) : 0;
+    const front = lead.length ? lead[0] : sim.course.finishY;
+    const mid = lead.length ? lead[Math.floor(lead.length / 2)] : sim.course.finishY;
+    const focus = sim.final ? front : mid + (front - mid) * (0.45 + 0.5 * filled);
+    const target = Math.max(0, Math.min(sim.course.height - H, focus - H * 0.55));
+    sim.camera += (target - sim.camera) * 0.08;
+    ctx.save();
+    ctx.translate(0, -sim.camera);
+    ctx.fillStyle = look.ground;
+    ctx.fillRect(WALL, 0, W - 2 * WALL, sim.course.height);
+    for (const b of sim.course.statics) drawMachine(b);
+    ctx.shadowBlur = 0;
+    drawGoal();
+    for (const [id, body] of sim.bodies) drawRacer(sim.byId.get(id), body.position.x, body.position.y, body.angle, sim.out.has(id));
+    ctx.restore();
+  }
+
+  function drawRacer(racer, x, y, angle, out, scale = 1, named = true) {
+    if (!racer) return;
+    const sp = sprite(racer);
+    const size = R * 2.3 * scale;
+    ctx.save();
+    ctx.translate(x, y);
+    if (out) ctx.globalAlpha = 0.35;
+    const k = sp && sp.head ? size / sp.head.w : 0;
+    if (named && racer.name && !racer.bot) {
+      ctx.font = "15px " + look.font;
+      ctx.textAlign = "center";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(7,6,6,.92)";
+      ctx.fillStyle = nameColor(racer);
+      const ny = sp && sp.head ? -(sp.head.y + sp.head.h / 2) * k - 6 : -size * 0.62;
+      ctx.strokeText(racer.name, 0, ny);
+      ctx.fillText(racer.name, 0, ny);
+    }
+    ctx.rotate(angle * 0.25);
+    if (sp && sp.head) ctx.drawImage(sp, -(sp.head.x + sp.head.w / 2) * k, -(sp.head.y + sp.head.h / 2) * k, sp.width * k, sp.height * k);
+    else if (sp) ctx.drawImage(sp, -size / 2, -size / 2 * (sp.height / sp.width), size, size * (sp.height / sp.width));
+    else { ctx.fillStyle = look.peg; ctx.beginPath(); ctx.arc(0, 0, R * scale, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function frame(now) {
+    if (sim && !sim.done) {
+      sim.acc += Math.min(now - sim.last, 100);
+      while (sim.acc >= TICK) { step(); sim.acc -= TICK; if (sim.done) break; }
+    }
+    if (sim) sim.last = now;
+    if (state) renderSides(state);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function renderLobby(s) {
+    const ready = s.racers.filter(r => sprite(r)).length;
+    const key = s.racers.map(r => r.id + nameColor(r)).join(",") + "|" + ready;
+    if (key === lastLobbyKey) return;
+    lastLobbyKey = key;
+    lobby.innerHTML = "";
+    if (!s.racers.length) {
+      lobby.innerHTML = '<div class="empty">The chute is empty. Redeem to send your cat down.</div>';
+      return;
+    }
+    for (const r of s.racers) {
+      const el = document.createElement("div");
+      el.className = "entrant" + (r.rare ? " rare" : "");
+      const sp = sprite(r);
+      if (sp) { const c = document.createElement("canvas"); c.width = sp.width; c.height = sp.height; c.getContext("2d").drawImage(sp, 0, 0); el.appendChild(c); }
+      const label = document.createElement("div");
+      label.textContent = r.name;
+      if (!r.bot) label.style.color = nameColor(r);
+      el.appendChild(label);
+      lobby.appendChild(el);
+    }
+  }
+
+  function chipFor(racer, cls) {
+    const el = document.createElement("div");
+    el.className = cls;
+    const sp = sprite(racer);
+    if (sp) {
+      const c = document.createElement("canvas");
+      c.width = sp.width; c.height = sp.height;
+      c.getContext("2d").drawImage(sp, 0, 0);
+      el.appendChild(c);
+    }
+    const label = document.createElement("span");
+    label.textContent = racer.name || "";
+    if (!racer.bot) label.style.color = nameColor(racer);
+    el.appendChild(label);
+    return el;
+  }
+
+  function fillPanel(panel, ids, byId, tally, cls) {
+    panel.querySelector(".tally").textContent = tally;
+    const list = panel.querySelector(".list");
+    list.innerHTML = "";
+    for (const id of ids) {
+      const r = byId.get(id);
+      if (r) list.appendChild(chipFor(r, cls));
+    }
+  }
+
+  function renderSides(s) {
+    const racing = s.phase === "racing" && sim;
+    throughPanel.classList.toggle("on", !!racing);
+    outsPanel.classList.toggle("on", !!racing);
+    if (!racing) { lastSidesKey = ""; return; }
+    const key = sim.roundId + "|" + sim.landed.length + "|" + sim.bodies.size;
+    if (key === lastSidesKey) return;
+    lastSidesKey = key;
+    const need = sim.final ? 1 : sim.keep;
+    fillPanel(throughPanel, sim.landed.slice().reverse(), sim.byId,
+              sim.landed.length + " / " + need, "chip");
+    fillPanel(outsPanel, [...sim.bodies.keys()], sim.byId, String(sim.bodies.size), "chip");
+  }
+
+  function renderRoster(s) {
+    const on = s.phase === "intermission";
+    roster.classList.toggle("on", on);
+    if (!on) { lastRosterKey = ""; return; }
+    const key = s.roundId + "|" + s.alive.length;
+    if (key === lastRosterKey) return;
+    lastRosterKey = key;
+    roster.innerHTML = "";
+    const big = document.createElement("div");
+    big.className = "big";
+    big.textContent = "Round " + (s.round + 1);
+    const note = document.createElement("div");
+    note.className = "note";
+    note.textContent = s.alive.length + (s.alive.length === 1 ? " goes on" : " go on");
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const r of s.racers) {
+      grid.appendChild(chipFor(r, "tile " + (s.alive.includes(r.id) ? "in" : "gone")));
+    }
+    roster.append(big, note, grid);
+  }
+
+  function renderCrown(s) {
+    const w = s.winner;
+    const key = w ? s.roundId + w.id : "";
+    if (key === lastCrownKey) return;
+    lastCrownKey = key;
+    crown.innerHTML = "";
+    crown.classList.toggle("on", !!w);
+    if (!w) return;
+    const sp = sprite(w);
+    if (sp) { const c = document.createElement("canvas"); c.width = sp.width; c.height = sp.height; c.getContext("2d").drawImage(sp, 0, 0); crown.appendChild(c); }
+    const who = document.createElement("div");
+    who.className = "who";
+    who.textContent = w.bot ? "" : w.name;
+    if (!w.bot) who.style.color = nameColor(w);
+    const what = document.createElement("div");
+    what.className = "what" + (w.bot ? " stray" : "");
+    what.textContent = w.bot ? "A stray took the drop." : "Wins the drop";
+    crown.append(who, what);
+  }
+
+  function apply(s) {
+    state = s;
+    if (s.theme && s.theme !== themeLoaded) loadTheme(s.theme);
+    const secs = Math.max(0, Math.ceil((s.phaseEndsMs - s.nowMs) / 1000));
+    stage.classList.toggle("on", s.phase !== "idle");
+    lobby.classList.toggle("on", s.phase === "joining");
+    title.textContent = s.themeName || "Profchinko";
+    if (s.phase === "joining") {
+      sub.innerHTML = "The chute closes in <b>" + secs + "</b>";
+      renderLobby(s);
+      sim = null;
+    } else if (s.phase === "racing" || s.phase === "intermission") {
+      if (s.phase === "racing" && (!sim || sim.roundId !== s.roundId)) startRound(s);
+      const n = s.round + 1;
+      const outNow = s.plan[s.round] - (s.plan[s.round + 1] || 1);
+      sub.innerHTML = s.final ? "Final <b>first to the bottom wins</b>" : "Round " + n + " of 4 <b>last " + outNow + " are out</b>";
+      if (s.phase === "intermission") sub.innerHTML = "Round " + n + " done <b>" + s.alive.length + " go on</b>";
+    } else if (s.phase === "done") {
+      sub.innerHTML = "";
+    }
+    renderSides(s);
+    renderRoster(s);
+    renderCrown(s);
+  }
+
+  async function poll() {
+    try {
+      const r = await fetch("state", { cache: "no-store" });
+      if (r.ok) { const j = await r.json(); if (j.state) apply(j.state); }
+    } catch (e) {}
+    setTimeout(poll, 250);
+  }
+
+  poll();
+  pollChat();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
