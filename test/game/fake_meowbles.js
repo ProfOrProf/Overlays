@@ -2,7 +2,7 @@
   var real = window.fetch.bind(window);
   var THEME = "exze";
   var FIELD = 16;
-  var JOIN_MS = 3200, GAP_MS = 4200, DONE_MS = 999999;
+  var JOIN_MS = 3200, GAP_MS = 9000, DONE_MS = 999999;
 
   var pool = [], racers = [], plan = [FIELD, 8, 5, 3], alive = [], out = [];
   var phase = "idle", round = -1, roundId = "", seed = 1, winner = null;

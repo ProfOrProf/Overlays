@@ -23,7 +23,7 @@ canvas{position:absolute;left:0;top:0}
 #brand img{display:block;max-width:360px;max-height:112px;height:auto;filter:drop-shadow(0 0 18px var(--glow))}
 #sub{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-top:6px;text-shadow:0 0 5px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
 #sub b{font-weight:400;color:var(--grace)}
-#lobby{position:absolute;left:0;right:0;top:110px;bottom:0;padding:24px 28px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px 10px;z-index:2}
+#lobby{position:absolute;left:398px;right:398px;top:110px;bottom:0;padding:24px 28px;justify-content:center;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px 10px;z-index:2}
 .entrant{width:108px;text-align:center;font-size:13px;letter-spacing:.08em;color:var(--ink-dim);animation:pop .7s ease-out}
 .entrant canvas{position:static;width:84px;height:auto;display:block;margin:0 auto 6px}
 .entrant.rare{color:var(--grace)}
@@ -43,9 +43,9 @@ canvas{position:absolute;left:0;top:0}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 #lobby,.side,#roster,#crown{opacity:0;visibility:hidden;transition:opacity 1.3s ease-out,visibility 0s linear 1.3s}
-#lobby.on,.side.on,#roster.on,#crown.on{opacity:1;visibility:visible;transition:opacity 1.3s ease-out,visibility 0s}
+#lobby.on,.side.on,#roster.on,#crown.on{opacity:1;visibility:visible;transition:opacity 1.3s ease-out .8s,visibility 0s}
 #crown{transition:opacity 1.4s ease-out,visibility 0s linear 1.4s}
-#crown.on{transition:opacity 1.4s ease-out,visibility 0s}
+#crown.on{transition:opacity 1.4s ease-out .8s,visibility 0s}
 #banner.fresh,#brand.fresh{animation:fadeIn 1.2s ease-out}
 .side{position:absolute;top:150px;bottom:30px;width:398px;display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
 #through{left:0}
@@ -65,15 +65,14 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
 #roster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
 #roster .big{font-size:70px;letter-spacing:.2em;text-transform:uppercase;color:var(--title);margin-bottom:10px}
 #roster .note{font-size:19px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:40px}
-#roster .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:1780px}
+#roster .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:1120px}
 #roster .tile{display:flex;align-items:center;gap:12px;width:342px;padding:12px 18px 12px 12px;box-sizing:border-box;font-size:22px;letter-spacing:.05em;text-shadow:0 0 5px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
 #roster .tile canvas{position:static;width:54px;height:auto;display:block}
 #roster .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#roster .tile.gone{animation:dropOut 4200ms ease-out 1100ms forwards}
+#roster .tile.gone{animation:dropOut 1700ms ease-out 2300ms forwards}
 @keyframes dropOut{
   0%{opacity:1;filter:grayscale(0)}
-  34%{opacity:1;filter:grayscale(1)}
-  58%{opacity:1;filter:grayscale(1)}
+  47%{opacity:1;filter:grayscale(1)}
   100%{opacity:0;filter:grayscale(1)}
 }
 </style>
