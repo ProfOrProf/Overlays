@@ -17,9 +17,9 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transpa
 #stage.on{opacity:1}
 #frame{position:absolute;inset:0}
 canvas{position:absolute;left:0;top:0}
-#banner{position:absolute;left:199px;transform:translateX(-50%);top:30px;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:14px 26px 16px}
+#banner{position:absolute;left:199px;transform:translateX(-50%);top:30px;display:flex;flex-direction:column;align-items:center;text-align:center;z-index:3;padding:14px 26px 16px}
 #title{font-size:34px;letter-spacing:.14em;color:var(--title);text-shadow:0 0 18px var(--glow)}
-#sub{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-top:6px}
+#sub{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-top:6px;text-shadow:0 0 5px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
 #sub b{font-weight:400;color:var(--grace)}
 #lobby{position:absolute;left:0;right:0;top:110px;bottom:0;padding:24px 28px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px 10px;z-index:2}
 .entrant{width:108px;text-align:center;font-size:13px;letter-spacing:.08em;color:var(--ink-dim);animation:pop .4s ease-out}
@@ -32,10 +32,6 @@ canvas{position:absolute;left:0;top:0}
 #crown .who{font-size:46px;letter-spacing:.1em;margin-top:18px;color:var(--title)}
 #crown .what{font-size:15px;letter-spacing:.34em;text-transform:uppercase;color:var(--grace);margin-top:10px}
 #crown .what.stray{color:var(--ink-dim);font-style:italic;text-transform:none;letter-spacing:.12em;font-size:20px}
-#crown .shots{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1440px;line-height:0}
-#crown .shot{display:none;width:100%;height:auto;border:1px solid var(--line);border-radius:2px;box-shadow:0 0 44px rgba(7,6,6,.85)}
-#crown .shot.on{display:block;animation:pop .18s ease-out}
-#crown .shotlabel{position:absolute;left:0;right:0;top:-56px;font-size:22px;line-height:1;letter-spacing:.34em;text-transform:uppercase;color:var(--grace);text-shadow:0 0 18px var(--glow)}
 #crown .catwrap{display:inline-block;transform-origin:50% 50%;opacity:0}
 #crown .catwrap.spin{animation:winSpin 2600ms ease-in-out forwards,winRock 950ms ease-in-out 2600ms infinite}
 @keyframes winSpin{0%{transform:scale(.18) rotate(0deg);opacity:0}8%{opacity:1}33%{transform:scale(1.55) rotate(720deg);opacity:1}66%{transform:scale(.12) rotate(1440deg);opacity:1}100%{transform:scale(1) rotate(1800deg);opacity:1}}
@@ -58,24 +54,26 @@ canvas{position:absolute;left:0;top:0}
 #through .tally{color:var(--goal)}
 .side .list{display:grid;grid-template-columns:repeat(2,1fr);align-content:flex-start;gap:6px 6px;width:96%;flex:1;overflow:hidden}
 .chip{display:flex;align-items:center;gap:8px;height:50px;min-width:0;overflow:hidden;box-sizing:border-box;padding:0 10px 0 7px;border-radius:2px;font-size:16px;letter-spacing:.04em;animation:pop .35s ease-out}
-.chip canvas{position:static;width:42px;height:auto;display:block;flex:0 0 auto}
+.chip canvas{position:static;width:42px;height:auto;display:block;flex:0 0 auto;filter:drop-shadow(0 0 5px rgba(7,6,6,.95)) drop-shadow(0 0 14px var(--glow))}
 .chip img.badge,#roster .tile img.badge{width:17px;height:17px;flex:0 0 auto;image-rendering:auto}
 .chip span,#roster .tile span{white-space:nowrap;overflow:hidden;text-shadow:0 0 3px rgba(7,6,6,.95);min-width:0;flex:1}
 .chip span i,#roster .tile span i{display:inline-block;font-style:normal;white-space:nowrap}
 span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
 @keyframes roll{0%,16%{transform:translateX(0)}84%,100%{transform:translateX(var(--rolldist))}}
-#through .chip{background:rgba(7,6,6,.46);border:1px solid var(--goal-line)}
-#outs .chip{background:rgba(7,6,6,.46);border:1px solid var(--line)}
 #roster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
 #roster .big{font-size:70px;letter-spacing:.2em;text-transform:uppercase;color:var(--title);margin-bottom:10px}
 #roster .note{font-size:19px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:40px}
 #roster .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:1780px}
-#roster .tile{display:flex;align-items:center;gap:12px;width:342px;padding:12px 18px 12px 12px;border-radius:2px;box-sizing:border-box;font-size:22px;letter-spacing:.05em}
-#roster .tile canvas{position:static;width:54px;height:auto;display:block}
+#roster .tile{display:flex;align-items:center;gap:12px;width:342px;padding:12px 18px 12px 12px;box-sizing:border-box;font-size:22px;letter-spacing:.05em;text-shadow:0 0 5px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
+#roster .tile canvas{position:static;width:54px;height:auto;display:block;filter:drop-shadow(0 0 6px rgba(7,6,6,.95)) drop-shadow(0 0 18px var(--glow))}
 #roster .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#roster .tile.in{background:var(--goal-soft);border:1px solid var(--goal-line);text-shadow:0 0 3px rgba(7,6,6,.95)}
-#roster .tile.gone{background:rgba(7,6,6,.42);border:1px solid var(--line);opacity:.66}
-#roster .tile.gone canvas{filter:grayscale(1)}
+#roster .tile.gone{animation:dropOut 2900ms ease-out 500ms forwards}
+@keyframes dropOut{
+  0%{opacity:1;filter:grayscale(0)}
+  34%{opacity:1;filter:grayscale(1)}
+  58%{opacity:1;filter:grayscale(1)}
+  100%{opacity:0;filter:grayscale(1)}
+}
 </style>
 </head>
 <body>
@@ -95,7 +93,6 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
 (() => {
   const W = 1920, H = 1080, R = 24, WALL = 40, TICK = 1000 / 60;
   const ROUND_CAP_TICKS = 150 * 60, CLEAR = 2 * R + 22, STILL_TICKS = 110;
-  const PHOTO_GAP = 26, PHOTO_HOLD = 1300;
   const WALL_RAIL = 46, WALL_GLOW = 150, WALL_HIT_TICKS = 30, WALL_HIT_GAP = 12, WALL_HIT_CAP = 24;
   const PAW_REACH = 250, PAW_SPAN = 1000, PAW_IN = 30, PAW_REST = 20, PAW_OUT = 20, PAW_GAP = 420;
   const SPAWN_COLS = 20, SPAWN_EDGE = 64, SPAWN_BASE_Y = 250, SPAWN_ROW_GAP = 76;
@@ -694,7 +691,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       roundId: s.roundId, final: s.final, keep: s.keep, engine, course, bodies, byId, tick: 0,
       landed: [], rand, camera: 0, acc: 0, last: performance.now(), done: false, posted: false, out: new Set(),
       event: null, nextEventTick: 260, still: new Map(), held: new Set(), nudges: 0, zoom: 1,
-      photoRing: [], photoAt: 0, photoLocked: false, sparks: [], wallHit: new Map(),
+      sparks: [], wallHit: new Map(),
     };
   }
 
@@ -1233,26 +1230,6 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     drawGoal();
     for (const [id, body] of sim.bodies) drawRacer(sim.byId.get(id), body.position.x, body.position.y, body.angle, sim.out.has(id));
     ctx.restore();
-    capturePhoto();
-  }
-
-  function capturePhoto() {
-    if (!sim || !sim.final || sim.photoLocked) return;
-    const crossed = sim.landed.length > 0;
-    if (!crossed && sim.tick % PHOTO_GAP) return;
-    if (!sim.photoRing[sim.photoAt % 3]) sim.photoRing[sim.photoAt % 3] = canvasOf(1280, 720);
-    const c = sim.photoRing[sim.photoAt % 3];
-    const g = c.getContext("2d");
-    g.clearRect(0, 0, 1280, 720);
-    g.drawImage(view, 0, 0, 1280, 720);
-    sim.photoAt++;
-    if (crossed) sim.photoLocked = true;
-  }
-
-  function photoFrames() {
-    if (!sim || !sim.photoRing || !sim.photoAt) return [];
-    const c = sim.photoRing[(sim.photoAt - 1) % 3];
-    return c ? [c] : [];
   }
 
   function drawRacer(racer, x, y, angle, out, scale = 1, named = true) {
@@ -1465,33 +1442,9 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     const what = document.createElement("div");
     what.className = "what" + (w.bot ? " stray" : "");
     what.textContent = w.bot ? "A stray took the drop." : "Wins the drop";
-    const shots = photoFrames();
-    const shotWrap = document.createElement("div");
-    shotWrap.className = "shots";
-    if (shots.length) {
-      const tag = document.createElement("div");
-      tag.className = "shotlabel";
-      tag.textContent = "Photo finish";
-      shotWrap.appendChild(tag);
-    }
-    for (const f of shots) {
-      const im = document.createElement("canvas");
-      im.className = "shot";
-      im.width = f.width;
-      im.height = f.height;
-      im.getContext("2d").drawImage(f, 0, 0);
-      shotWrap.appendChild(im);
-    }
-    crown.append(shotWrap, catwrap, who, what);
-    shots.forEach((f, i) => {
-      crownTimers.push(setTimeout(() => {
-        for (const el of shotWrap.querySelectorAll(".shot")) el.classList.remove("on");
-        shotWrap.querySelectorAll(".shot")[i].classList.add("on");
-      }, i * PHOTO_HOLD));
-    });
-    const spinAt = shots.length * PHOTO_HOLD;
-    crownTimers.push(setTimeout(() => { shotWrap.remove(); catwrap.classList.add("spin"); }, spinAt));
-    crownTimers.push(setTimeout(() => { who.classList.add("on"); what.classList.add("on"); }, spinAt + 2350));
+    crown.append(catwrap, who, what);
+    catwrap.classList.add("spin");
+    crownTimers.push(setTimeout(() => { who.classList.add("on"); what.classList.add("on"); }, 2350));
   }
 
   function apply(s) {
