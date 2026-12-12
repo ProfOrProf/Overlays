@@ -13,7 +13,7 @@
   --course-w:1920px;
 }
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;color:var(--ink);font-family:var(--serif);font-weight:400}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity .9s}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 1.3s}
 #stage.on{opacity:1}
 #frame{position:absolute;inset:0}
 canvas{position:absolute;left:0;top:0}
@@ -42,11 +42,11 @@ canvas{position:absolute;left:0;top:0}
 #crown .who.on,#crown .what.on{opacity:1}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-#lobby,.side,#roster,#crown{opacity:0;visibility:hidden;transition:opacity .9s ease-out,visibility 0s linear .9s}
-#lobby.on,.side.on,#roster.on,#crown.on{opacity:1;visibility:visible;transition:opacity .9s ease-out,visibility 0s}
-#crown{transition:opacity 1.1s ease-out,visibility 0s linear 1.1s}
-#crown.on{transition:opacity 1.1s ease-out,visibility 0s}
-#banner.fresh,#brand.fresh{animation:fadeIn .9s ease-out}
+#lobby,.side,#roster,#crown{opacity:0;visibility:hidden;transition:opacity 1.3s ease-out,visibility 0s linear 1.3s}
+#lobby.on,.side.on,#roster.on,#crown.on{opacity:1;visibility:visible;transition:opacity 1.3s ease-out,visibility 0s}
+#crown{transition:opacity 1.4s ease-out,visibility 0s linear 1.4s}
+#crown.on{transition:opacity 1.4s ease-out,visibility 0s}
+#banner.fresh,#brand.fresh{animation:fadeIn 1.2s ease-out}
 .side{position:absolute;top:150px;bottom:30px;width:398px;display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
 #through{left:0}
 #outs{right:0}
@@ -69,7 +69,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
 #roster .tile{display:flex;align-items:center;gap:12px;width:342px;padding:12px 18px 12px 12px;box-sizing:border-box;font-size:22px;letter-spacing:.05em;text-shadow:0 0 5px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
 #roster .tile canvas{position:static;width:54px;height:auto;display:block}
 #roster .tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#roster .tile.gone{animation:dropOut 4000ms ease-out 700ms forwards}
+#roster .tile.gone{animation:dropOut 4200ms ease-out 1100ms forwards}
 @keyframes dropOut{
   0%{opacity:1;filter:grayscale(0)}
   34%{opacity:1;filter:grayscale(1)}
