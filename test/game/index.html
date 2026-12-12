@@ -93,6 +93,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   const W = 1920, H = 1080, R = 24, WALL = 40, TICK = 1000 / 60;
   const ROUND_CAP_TICKS = 150 * 60, CLEAR = 2 * R + 22, STILL_TICKS = 110;
   const PHOTO_GAP = 26, PHOTO_HOLD = 850;
+  const PAW_REACH = 250, PAW_SPAN = 1000, PAW_IN = 30, PAW_OUT = 14, PAW_GAP = 420;
   const SPAWN_COLS = 20, SPAWN_EDGE = 64, SPAWN_BASE_Y = 250, SPAWN_ROW_GAP = 76;
   const POOL = ["pegs", "squares", "ramps", "gears", "windmills", "diamonds", "pistons", "sliders", "bumpers", "pendulums", "conveyors", "wheel", "trampolines", "spinbars", "water", "trapdoor", "magnet", "seesaw", "loop"];
   const SECTIONS_PER_ROUND = [22, 19, 17, 14];
@@ -131,6 +132,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   const nameColors = new Map();
   const TWITCH_DEFAULT_COLORS = ["#FF0000", "#0000FF", "#008000", "#B22222", "#FF7F50", "#9ACD32", "#FF4500", "#2E8B57", "#DAA520", "#D2691E", "#5F9EA0", "#1E90FF", "#FF69B4", "#8A2BE2", "#00FF7F"];
   let parts = null;
+  let pawSpec = null;
   let chatSeq = 0;
   let chatMisses = 0;
 
@@ -192,6 +194,8 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     try {
       const t = await (await fetch("themes/" + id + "/theme.json", { cache: "no-store" })).json();
       parts = t.parts || null;
+      pawSpec = t.paw || null;
+      if (pawSpec) for (const f of pawSpec.frames) image("themes/" + id + "/" + f);
       const st = t.style || {};
       const root = document.documentElement.style;
       const css = { panel: "--panel", line: "--line", ink: "--ink", inkDim: "--ink-dim", accent: "--grace", title: "--title", glow: "--glow", goal: "--goal", goalInk: "--goal-ink", goalSoft: "--goal-soft", goalLine: "--goal-line" };
@@ -689,74 +693,82 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     };
   }
 
-  function scoopBody(x, y) {
-    const parts = [
-      Bodies.rectangle(x, y + 34, 118, 14, { chamfer: { radius: 5 }, restitution: 0 }),
-      Bodies.rectangle(x - 59, y - 2, 14, 76, { chamfer: { radius: 5 }, restitution: 0 }),
-      Bodies.rectangle(x + 59, y - 2, 14, 76, { chamfer: { radius: 5 }, restitution: 0 }),
-    ];
-    const body = Body.create({ parts, isStatic: true, friction: 0.9, restitution: 0 });
-    body.plugin = { kind: "scooper" };
+  function pawBody(x, y) {
+    const body = Bodies.rectangle(x, y, 150, 120, { isStatic: true, chamfer: { radius: 48 }, friction: 0.2, restitution: 0.5 });
+    body.plugin = { kind: "paw" };
     return body;
   }
 
+  function pawFrame(i) {
+    return image("themes/" + state.theme + "/" + pawSpec.frames[i]);
+  }
+
+  function pawSteps(side, y) {
+    const edge = side < 0 ? WALL : W - WALL;
+    const steps = [];
+    if (pawSpec) {
+      const top = y - pawSpec.pad[0][1] * pawSpec.height;
+      const per = Math.max(1, Math.round(pawSpec.ms / TICK));
+      for (let i = 0; i < pawSpec.frames.length; i++)
+        for (let t = 0; t < per; t++)
+          steps.push({ x: edge - side * pawSpec.pad[i][0] * pawSpec.width, y: top + pawSpec.pad[i][1] * pawSpec.height, frame: i });
+      return { steps, top };
+    }
+    for (let t = 0; t <= PAW_IN; t++) {
+      const k = t / PAW_IN;
+      steps.push({ x: edge - side * PAW_SPAN * k * k, y, frame: 0 });
+    }
+    return { steps, top: y };
+  }
+
+  function slap(e, step) {
+    for (const [id, b] of sim.bodies) {
+      if (e.hit.has(id)) continue;
+      const dx = b.position.x - step.x, dy = b.position.y - step.y;
+      const d = Math.hypot(dx, dy);
+      if (d > PAW_REACH) continue;
+      e.hit.add(id);
+      e.struckAt = sim.tick;
+      const f = 1 - d / PAW_REACH;
+      const ux = d > 1 ? dx / d : -e.side, uy = d > 1 ? dy / d : 0;
+      Body.setVelocity(b, {
+        x: b.velocity.x + (-e.side * 11 + ux * 10) * f,
+        y: b.velocity.y + (uy * 8 - 7) * f,
+      });
+      Body.setAngularVelocity(b, b.angularVelocity - e.side * 0.55 * f);
+    }
+  }
+
   function runEvent() {
-    const course = sim.course;
     if (!sim.event) {
       if (sim.tick < sim.nextEventTick) return;
-      let lowest = 0;
-      for (const b of sim.bodies.values()) lowest = Math.max(lowest, b.position.y);
-      const pocket = course.pockets.find(p => !p.used && p.y > lowest + 260 && p.y < course.finishY - 160);
-      if (!pocket) return;
-      pocket.used = true;
-      const xs = [...sim.bodies.values()].map(b2 => b2.position.x).sort((p1, p2) => p1 - p2);
-      const mid = xs.length ? xs[Math.floor(xs.length / 2)] : W / 2;
-      const home = Math.max(WALL + 110, Math.min(W - WALL - 110, mid));
-      const side = home < W / 2 ? -1 : 1;
-      const x = side < 0 ? WALL - 110 : W - WALL + 110;
-      const body = scoopBody(x, pocket.y);
+      const bs = [...sim.bodies.values()];
+      if (!bs.length) return;
+      const xs = bs.map(b => b.position.x).sort((a, b) => a - b);
+      const ys = bs.map(b => b.position.y).sort((a, b) => a - b);
+      const mx = xs[Math.floor(xs.length / 2)], my = ys[Math.floor(ys.length / 2)];
+      if (my > sim.course.finishY - 320) return;
+      const side = mx < W / 2 ? -1 : 1;
+      const path = pawSteps(side, my);
+      const body = pawBody(path.steps[0].x, path.steps[0].y);
       Composite.add(sim.engine.world, body);
-      sim.event = { body, side, x, y: pocket.y, home, state: "in", t: 0, victim: null };
+      sim.event = { body, side, edge: side < 0 ? WALL : W - WALL, top: path.top, steps: path.steps, t: 0, fadeT: 0, fade: 1, done: false, struckAt: -1, hit: new Set() };
       return;
     }
     const e = sim.event;
-    e.t++;
-    if (e.state === "in") {
-      e.x += (e.home - e.x) * 0.12;
-      Body.setPosition(e.body, { x: e.x, y: e.y });
-      if (Math.abs(e.home - e.x) < 3) { e.state = "wait"; e.t = 0; }
-    } else if (e.state === "wait") {
-      const above = [...sim.bodies.values()].filter(b2 => b2.position.y < e.y - 20).map(b2 => b2.position.x).sort((p1, p2) => p1 - p2);
-      if (above.length) {
-        const mid = above[Math.floor(above.length / 2)];
-        e.x += (Math.max(WALL + 110, Math.min(W - WALL - 110, mid)) - e.x) * 0.045;
-        Body.setPosition(e.body, { x: e.x, y: e.y });
-      }
-      for (const [id, b] of sim.bodies) {
-        if (Math.abs(b.position.x - e.x) < 52 && b.position.y > e.y - 44 && b.position.y < e.y + 40) {
-          e.victim = id; e.state = "dip"; e.t = 0; e.flash = sim.tick; break;
-        }
-      }
-      if (e.t > 420) { e.state = "out"; e.t = 0; }
-    } else if (e.state === "dip") {
-      e.y += 2.4;
-      Body.setPosition(e.body, { x: e.x, y: e.y });
-      if (e.t > 24) { e.state = "toss"; e.t = 0; }
-    } else if (e.state === "toss") {
-      const v = sim.bodies.get(e.victim);
-      if (v) Body.setVelocity(v, { x: -e.side * 7.5, y: -19 });
-      e.y -= 10;
-      Body.setPosition(e.body, { x: e.x, y: e.y });
-      if (e.t > 6) { e.state = "out"; e.t = 0; }
-    } else if (e.state === "out") {
-      const off = e.side < 0 ? WALL - 140 : W - WALL + 140;
-      e.x += (off - e.x) * 0.1;
-      Body.setPosition(e.body, { x: e.x, y: e.y });
-      if (Math.abs(off - e.x) < 6) {
-        Composite.remove(sim.engine.world, e.body);
-        sim.event = null;
-        sim.nextEventTick = sim.tick + 420;
-      }
+    if (!e.done) {
+      const step = e.steps[Math.min(e.steps.length - 1, e.t)];
+      Body.setPosition(e.body, { x: step.x, y: step.y });
+      slap(e, step);
+      e.t++;
+      if (e.t >= e.steps.length) { e.done = true; Composite.remove(sim.engine.world, e.body); }
+      return;
+    }
+    e.fadeT++;
+    e.fade = Math.max(0, 1 - e.fadeT / PAW_OUT);
+    if (e.fadeT >= PAW_OUT) {
+      sim.event = null;
+      sim.nextEventTick = sim.tick + PAW_GAP;
     }
   }
 
@@ -947,6 +959,44 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     }
   }
 
+  function drawPaw() {
+    const e = sim.event;
+    if (!e) return;
+    const step = e.steps[Math.min(e.steps.length - 1, e.t)];
+    const hit = e.struckAt >= 0 ? Math.max(0, 1 - (sim.tick - e.struckAt) / 26) : 0;
+    ctx.save();
+    ctx.globalAlpha = e.fade;
+    if (hit > 0) {
+      const g = ctx.createRadialGradient(step.x, step.y, 8, step.x, step.y, PAW_REACH);
+      g.addColorStop(0, look.magnetGlow.replace(/[\d.]+\)$/, (0.34 * hit * e.fade).toFixed(3) + ")"));
+      g.addColorStop(1, look.magnetGlow.replace(/[\d.]+\)$/, "0)"));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(step.x, step.y, PAW_REACH, 0, Math.PI * 2); ctx.fill();
+    }
+    const img = pawSpec ? pawFrame(step.frame) : null;
+    if (img && img.complete && img.naturalWidth) {
+      ctx.translate(e.edge, e.top);
+      if (e.side < 0) ctx.scale(-1, 1);
+      ctx.drawImage(img, -pawSpec.width, 0, pawSpec.width, pawSpec.height);
+      ctx.restore();
+      return;
+    }
+    ctx.fillStyle = look.machine;
+    ctx.strokeStyle = look.machineEdge;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = look.glow;
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    ctx.moveTo(e.edge, step.y - 46);
+    ctx.lineTo(step.x, step.y - 60);
+    ctx.quadraticCurveTo(step.x - e.side * 64, step.y, step.x, step.y + 60);
+    ctx.lineTo(e.edge, step.y + 46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawMagnets() {
     for (const m of sim.course.magnets) {
       const live = m.state === "armed";
@@ -1002,10 +1052,6 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
         ctx.shadowColor = look.accent;
         ctx.shadowBlur = 10 + k * 34;
       }
-    }
-    if (kind === "scooper" && sim.event && sim.event.body === b) {
-      ctx.shadowColor = sim.event.state === "wait" ? look.accent : look.glow;
-      ctx.shadowBlur = sim.event.state === "wait" ? 24 : 14;
     }
     if (kind === "gear") {
       for (const p of parts.slice(1)) { path(p.vertices); ctx.fill(); ctx.stroke(); }
@@ -1118,6 +1164,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     for (const b of sim.course.statics) drawMachine(b);
     ctx.shadowBlur = 0;
     drawMagnets();
+    drawPaw();
     drawGoal();
     for (const [id, body] of sim.bodies) drawRacer(sim.byId.get(id), body.position.x, body.position.y, body.angle, sim.out.has(id));
     ctx.restore();
