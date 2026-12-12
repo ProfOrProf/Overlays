@@ -97,7 +97,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   const W = 1920, H = 1080, R = 24, WALL = 40, TICK = 1000 / 60;
   const ROUND_CAP_TICKS = 150 * 60, CLEAR = 2 * R + 22, STILL_TICKS = 110;
   const WALL_RAIL = 46, WALL_GLOW = 150, WALL_HIT_TICKS = 30, WALL_HIT_GAP = 12, WALL_HIT_CAP = 24;
-  const PAW_REACH = 250, PAW_SPAN = 1000, PAW_IN = 30, PAW_REST = 20, PAW_OUT = 20, PAW_GAP = 420;
+  const PAW_REACH = 215, PAW_SPAN = 1000, PAW_IN = 30, PAW_REST = 20, PAW_OUT = 20, PAW_GAP = 420;
   const SPAWN_COLS = 20, SPAWN_EDGE = 64, SPAWN_BASE_Y = 250, SPAWN_ROW_GAP = 76;
   const POOL = ["pegs", "squares", "ramps", "gears", "windmills", "diamonds", "pistons", "sliders", "bumpers", "pendulums", "conveyors", "wheel", "trampolines", "spinbars", "water", "trapdoor", "magnet", "seesaw", "loop"];
   const SECTIONS_PER_ROUND = [22, 19, 17, 14];
@@ -1230,10 +1230,10 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     for (const b of sim.course.statics) drawMachine(b);
     ctx.shadowBlur = 0;
     drawMagnets();
+    drawPaw();
     ctx.restore();
     drawWalls();
     drawWallHits();
-    drawPaw();
     drawGoal();
     for (const [id, body] of sim.bodies) drawRacer(sim.byId.get(id), body.position.x, body.position.y, body.angle, sim.out.has(id));
     ctx.restore();
