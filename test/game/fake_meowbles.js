@@ -67,8 +67,16 @@
       list.push({ id: picked[i].id, name: picked[i].name || picked[i].owner, login: picked[i].owner,
                   bot: false, rare: true, art: picked[i].art, hue: -1, parts: null, color: null });
     }
+    var used = {};
+    for (i = 0; i < list.length; i++) used[String(list[i].name).toLowerCase()] = true;
     while (list.length < FIELD) {
-      var who = names[list.length % names.length];
+      var who = null;
+      for (var n = 0; n < names.length; n++) {
+        var cand = names[(list.length + n) % names.length];
+        if (used[String(cand).toLowerCase()]) continue;
+        who = cand; used[who.toLowerCase()] = true; break;
+      }
+      if (!who) break;
       var parts = assemble(theme, list);
       if (!parts) break;
       list.push({ id: "d" + list.length, name: who, login: who, bot: false, rare: false,
