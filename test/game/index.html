@@ -92,6 +92,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
 (() => {
   const W = 1920, H = 1080, R = 24, WALL = 40, TICK = 1000 / 60;
   const ROUND_CAP_TICKS = 150 * 60, CLEAR = 2 * R + 22, STILL_TICKS = 110;
+  const PHOTO_GAP = 26, PHOTO_HOLD = 850;
   const SPAWN_COLS = 20, SPAWN_EDGE = 64, SPAWN_BASE_Y = 250, SPAWN_ROW_GAP = 76;
   const POOL = ["pegs", "squares", "ramps", "gears", "windmills", "diamonds", "pistons", "sliders", "bumpers", "pendulums", "conveyors", "wheel", "trampolines", "spinbars", "water", "trapdoor", "magnet", "seesaw", "loop"];
   const SECTIONS_PER_ROUND = [22, 19, 17, 14];
@@ -1091,6 +1092,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   function draw() {
     ctx.clearRect(0, 0, W, H);
     if (!sim) return;
+    const between = !!state && state.phase === "intermission";
     const lead = [...sim.bodies.values()].map(b => b.position.y).sort((a, b) => b - a);
     const need = sim.final ? 1 : sim.keep;
     const filled = need > 0 ? Math.min(1, sim.landed.length / need) : 0;
@@ -1108,6 +1110,10 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     ctx.translate(W / 2, 0);
     ctx.scale(z, z);
     ctx.translate(-W / 2, -sim.camera);
+    if (between) {
+      ctx.restore();
+      return;
+    }
     drawWater();
     for (const b of sim.course.statics) drawMachine(b);
     ctx.shadowBlur = 0;
@@ -1120,14 +1126,15 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
 
   function capturePhoto() {
     if (!sim || !sim.final || sim.photoLocked) return;
-    if (sim.landed.length) { sim.photoLocked = true; return; }
-    if (sim.tick % 8) return;
+    const crossed = sim.landed.length > 0;
+    if (!crossed && sim.tick % PHOTO_GAP) return;
     if (!sim.photoRing[sim.photoAt % 3]) sim.photoRing[sim.photoAt % 3] = canvasOf(1280, 720);
     const c = sim.photoRing[sim.photoAt % 3];
     const g = c.getContext("2d");
     g.clearRect(0, 0, 1280, 720);
     g.drawImage(view, 0, 0, 1280, 720);
     sim.photoAt++;
+    if (crossed) sim.photoLocked = true;
   }
 
   function photoFrames() {
@@ -1362,9 +1369,9 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       crownTimers.push(setTimeout(() => {
         for (const el of shotWrap.children) el.classList.remove("on");
         shotWrap.children[i].classList.add("on");
-      }, i * 620));
+      }, i * PHOTO_HOLD));
     });
-    const spinAt = shots.length * 620;
+    const spinAt = shots.length * PHOTO_HOLD;
     crownTimers.push(setTimeout(() => { shotWrap.remove(); catwrap.classList.add("spin"); }, spinAt));
     crownTimers.push(setTimeout(() => { who.classList.add("on"); what.classList.add("on"); }, spinAt + 2350));
   }

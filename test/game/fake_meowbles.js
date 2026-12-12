@@ -32,10 +32,34 @@
     return a;
   }
 
+  function assemble(theme, field) {
+    var layers = (theme.parts && theme.parts.layers) || [];
+    if (!layers.length) return null;
+    var taken = {};
+    for (var f = 0; f < field.length; f++)
+      if (field[f].parts) taken[field[f].parts.join("|")] = true;
+    var pick = [];
+    for (var attempt = 0; attempt < 24; attempt++) {
+      pick = layers.map(function (layer, i) {
+        var art = layer.art || [];
+        var fewest = Infinity, counts = {};
+        for (var a = 0; a < art.length; a++) {
+          var n = 0;
+          for (var k = 0; k < field.length; k++)
+            if (field[k].parts && field[k].parts[i] === art[a]) n++;
+          counts[art[a]] = n;
+          if (n < fewest) fewest = n;
+        }
+        var pool = art.filter(function (a2) { return counts[a2] === fewest; });
+        return pool[Math.floor(Math.random() * pool.length)];
+      });
+      if (!taken[pick.join("|")]) break;
+    }
+    return pick;
+  }
+
   function build(theme) {
-    var shells = (theme.shells || []).map(function (s) { return typeof s === "string" ? s : s.art; });
     var rares = theme.rares || [];
-    var testers = (theme.testers || []).map(function (t) { return typeof t === "string" ? t : t.art; });
     var list = [], i;
     var names = shuffle(NAMES);
     var picked = shuffle(rares).slice(0, 5);
@@ -43,11 +67,12 @@
       list.push({ id: picked[i].id, name: picked[i].name || picked[i].owner, login: picked[i].owner,
                   bot: false, rare: true, art: picked[i].art, hue: -1, parts: null, color: null });
     }
-    var art = shuffle(shells.concat(testers));
-    while (list.length < FIELD && art.length) {
+    while (list.length < FIELD) {
       var who = names[list.length % names.length];
+      var parts = assemble(theme, list);
+      if (!parts) break;
       list.push({ id: "d" + list.length, name: who, login: who, bot: false, rare: false,
-                  art: art[list.length % art.length], hue: -1, parts: null, color: null });
+                  art: parts[0], hue: -1, parts: parts, color: null });
     }
     return list;
   }
