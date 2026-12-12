@@ -21,15 +21,13 @@ canvas{position:absolute;left:0;top:0}
 #title{font-size:34px;letter-spacing:.14em;color:var(--title);text-shadow:0 0 18px var(--glow)}
 #sub{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-top:6px}
 #sub b{font-weight:400;color:var(--grace)}
-#lobby{position:absolute;left:0;right:0;top:110px;bottom:0;padding:24px 28px;display:none;flex-wrap:wrap;align-content:flex-start;gap:14px 10px;z-index:2}
-#lobby.on{display:flex}
+#lobby{position:absolute;left:0;right:0;top:110px;bottom:0;padding:24px 28px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px 10px;z-index:2}
 .entrant{width:108px;text-align:center;font-size:13px;letter-spacing:.08em;color:var(--ink-dim);animation:pop .4s ease-out}
 .entrant canvas{position:static;width:84px;height:auto;display:block;margin:0 auto 6px}
 .entrant.rare{color:var(--grace)}
 .entrant div,#crown .who,#crown .what,#roster .big,#roster .note{text-shadow:0 0 3px rgba(7,6,6,.95),0 0 1px rgba(7,6,6,.95)}
 .empty{font-style:italic;color:var(--ink-faint);letter-spacing:.08em;margin:40px auto}
-#crown{position:absolute;left:0;right:0;top:0;bottom:0;padding-top:300px;text-align:center;display:none;z-index:4}
-#crown.on{display:block;background:rgba(7,6,6,.94);animation:pop .5s ease-out}
+#crown{position:absolute;left:0;right:0;top:0;bottom:0;padding-top:300px;text-align:center;background:rgba(7,6,6,.94);z-index:4}
 #crown canvas{position:static;width:240px;height:auto;filter:drop-shadow(0 0 30px var(--glow))}
 #crown .who{font-size:46px;letter-spacing:.1em;margin-top:18px;color:var(--title)}
 #crown .what{font-size:15px;letter-spacing:.34em;text-transform:uppercase;color:var(--grace);margin-top:10px}
@@ -45,11 +43,16 @@ canvas{position:absolute;left:0;top:0}
 #crown .who,#crown .what{opacity:0;transition:opacity .55s ease-out}
 #crown .who.on,#crown .what.on{opacity:1}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-.side{position:absolute;top:150px;bottom:30px;width:398px;display:none;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
-.side.on{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#lobby,.side,#roster,#crown{opacity:0;visibility:hidden;transition:opacity .45s ease-out,visibility 0s linear .45s}
+#lobby.on,.side.on,#roster.on,#crown.on{opacity:1;visibility:visible;transition:opacity .45s ease-out,visibility 0s}
+#crown{transition:opacity .6s ease-out,visibility 0s linear .6s}
+#crown.on{transition:opacity .6s ease-out,visibility 0s}
+#banner.fresh{animation:fadeIn .5s ease-out}
+.side{position:absolute;top:150px;bottom:30px;width:398px;display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}
 #through{left:0}
 #outs{right:0}
-.side h2{margin:0 0 12px;font-size:17px;font-weight:400;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-dim);text-shadow:0 0 4px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
+.side h2{margin:0 0 10px;font-size:38px;font-weight:400;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-dim);text-shadow:0 0 4px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
 #through h2{color:var(--goal)}
 .side .tally{font-size:40px;letter-spacing:.06em;color:var(--ink);margin-bottom:14px;text-shadow:0 0 5px rgba(7,6,6,.95),0 0 2px rgba(7,6,6,.95)}
 #through .tally{color:var(--goal)}
@@ -63,8 +66,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
 @keyframes roll{0%,16%{transform:translateX(0)}84%,100%{transform:translateX(var(--rolldist))}}
 #through .chip{background:rgba(7,6,6,.46);border:1px solid var(--goal-line)}
 #outs .chip{background:rgba(7,6,6,.46);border:1px solid var(--line)}
-#roster{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:5}
-#roster.on{display:flex;animation:pop .4s ease-out}
+#roster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
 #roster .big{font-size:70px;letter-spacing:.2em;text-transform:uppercase;color:var(--title);margin-bottom:10px}
 #roster .note{font-size:19px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:40px}
 #roster .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:1780px}
@@ -104,6 +106,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   const stage = document.getElementById("stage");
   const view = document.getElementById("view");
   const ctx = view.getContext("2d");
+  const banner = document.getElementById("banner");
   const title = document.getElementById("title");
   const sub = document.getElementById("sub");
   const lobby = document.getElementById("lobby");
@@ -1443,9 +1446,13 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     if (key === lastCrownKey) return;
     for (const t of crownTimers) clearTimeout(t);
     crownTimers = [];
-    crown.innerHTML = "";
     crown.classList.toggle("on", !!w);
-    if (!w) { lastCrownKey = key; return; }
+    if (!w) {
+      lastCrownKey = key;
+      crownTimers.push(setTimeout(() => { crown.innerHTML = ""; }, 650));
+      return;
+    }
+    crown.innerHTML = "";
     const sp = sprite(w);
     if (sp) { lastCrownKey = key; }
     const catwrap = document.createElement("div");
@@ -1493,7 +1500,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     const secs = Math.max(0, Math.ceil((s.phaseEndsMs - s.nowMs) / 1000));
     stage.classList.toggle("on", s.phase !== "idle");
     lobby.classList.toggle("on", s.phase === "joining");
-    title.textContent = s.themeName || "Meowbles";
+    let heading = s.themeName || "Meowbles";
     if (s.phase === "joining") {
       sub.innerHTML = "The chute closes in <b>" + secs + "</b>";
       renderLobby(s);
@@ -1502,13 +1509,19 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       if (s.phase === "racing" && (!sim || sim.roundId !== s.roundId)) startRound(s);
       const n = s.round + 1;
       const outNow = s.plan[s.round] - (s.plan[s.round + 1] || 1);
-      title.textContent = s.final ? "Final" : "Round " + n;
+      heading = s.final ? "Final" : "Round " + n;
       sub.innerHTML = s.final ? "First to the bottom wins" : "Last <b>" + outNow + "</b> are out";
       if (s.phase === "intermission") sub.innerHTML = "<b>" + s.alive.length + "</b> go on";
     } else if (s.phase === "done") {
       sub.innerHTML = "";
     }
     if (s.ending && s.phase !== "idle") sub.innerHTML += (sub.innerHTML ? " &middot; " : "") + "<i>last race</i>";
+    if (title.textContent !== heading) {
+      title.textContent = heading;
+      banner.classList.remove("fresh");
+      void banner.offsetWidth;
+      banner.classList.add("fresh");
+    }
     renderSides(s);
     renderRoster(s);
     renderCrown(s);
