@@ -94,6 +94,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   const W = 1920, H = 1080, R = 24, WALL = 40, TICK = 1000 / 60;
   const ROUND_CAP_TICKS = 150 * 60, CLEAR = 2 * R + 22, STILL_TICKS = 110;
   const PHOTO_GAP = 26, PHOTO_HOLD = 1300;
+  const WALL_RAIL = 46, WALL_GLOW = 150, WALL_HIT_TICKS = 30, WALL_HIT_GAP = 12, WALL_HIT_CAP = 24;
   const PAW_REACH = 250, PAW_SPAN = 1000, PAW_IN = 30, PAW_REST = 20, PAW_OUT = 20, PAW_GAP = 420;
   const SPAWN_COLS = 20, SPAWN_EDGE = 64, SPAWN_BASE_Y = 250, SPAWN_ROW_GAP = 76;
   const POOL = ["pegs", "squares", "ramps", "gears", "windmills", "diamonds", "pistons", "sliders", "bumpers", "pendulums", "conveyors", "wheel", "trampolines", "spinbars", "water", "trapdoor", "magnet", "seesaw", "loop"];
@@ -690,7 +691,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       roundId: s.roundId, final: s.final, keep: s.keep, engine, course, bodies, byId, tick: 0,
       landed: [], rand, camera: 0, acc: 0, last: performance.now(), done: false, posted: false, out: new Set(),
       event: null, nextEventTick: 260, still: new Map(), held: new Set(), nudges: 0, zoom: 1,
-      photoRing: [], photoAt: 0, photoLocked: false,
+      photoRing: [], photoAt: 0, photoLocked: false, sparks: [], wallHit: new Map(),
     };
   }
 
@@ -882,7 +883,15 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
         continue;
       }
       if (body.position.x < WALL - 10 || body.position.x > W - WALL + 10) Body.setPosition(body, { x: W / 2, y: body.position.y - 40 });
+      const room = Math.min(body.position.x - WALL, W - WALL - body.position.x);
+      if (room < R + 5) {
+        const side = body.position.x < W / 2 ? -1 : 1;
+        const last = sim.wallHit.get(id);
+        if (!last || last.side !== side || sim.tick - last.tick > WALL_HIT_GAP) sim.sparks.push({ side, y: body.position.y, tick: sim.tick });
+        sim.wallHit.set(id, { side, tick: sim.tick });
+      }
     }
+    sim.sparks = sim.sparks.filter(k => sim.tick - k.tick < WALL_HIT_TICKS).slice(-WALL_HIT_CAP);
     const enough = sim.final ? sim.landed.length >= 1 : sim.landed.length >= sim.keep;
     if ((enough || sim.tick >= ROUND_CAP_TICKS) && !sim.done) finishRound();
   }
@@ -1030,6 +1039,51 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     }
   }
 
+  function clearStop(c) {
+    return c.length === 7 && c[0] === "#" ? c + "00" : c.replace(/[\d.]+\)$/, "0)");
+  }
+
+  function drawWalls() {
+    const top = sim.camera - 60, bottom = sim.camera + H / sim.zoom + 60;
+    ctx.save();
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? WALL : W - WALL;
+      const inner = x - side * WALL_RAIL;
+      const g = ctx.createLinearGradient(x, 0, inner, 0);
+      g.addColorStop(0, look.machineEdge);
+      g.addColorStop(1, clearStop(look.machineEdge));
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = g;
+      ctx.fillRect(Math.min(x, inner), top, WALL_RAIL, bottom - top);
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = look.machineEdge;
+      ctx.fillRect(side < 0 ? x : x - 3, top, 3, bottom - top);
+    }
+    ctx.restore();
+  }
+
+  function drawWallHits() {
+    if (!sim.sparks.length) return;
+    ctx.save();
+    for (const s of sim.sparks) {
+      const k = 1 - (sim.tick - s.tick) / WALL_HIT_TICKS;
+      if (k <= 0) continue;
+      const x = s.side < 0 ? WALL : W - WALL;
+      const g = ctx.createRadialGradient(x, s.y, 2, x, s.y, WALL_GLOW);
+      g.addColorStop(0, look.accent);
+      g.addColorStop(1, clearStop(look.accent));
+      ctx.globalAlpha = 0.42 * k;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, s.y, WALL_GLOW, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.92 * k;
+      ctx.fillStyle = look.accent;
+      ctx.fillRect(s.side < 0 ? x : x - 4, s.y - 48, 4, 96);
+    }
+    ctx.restore();
+  }
+
   function drawMachine(b) {
     const kind = b.plugin && b.plugin.kind;
     if (kind === "wall") return;
@@ -1161,10 +1215,12 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       ctx.restore();
       return;
     }
+    drawWalls();
     drawWater();
     for (const b of sim.course.statics) drawMachine(b);
     ctx.shadowBlur = 0;
     drawMagnets();
+    drawWallHits();
     drawPaw();
     drawGoal();
     for (const [id, body] of sim.bodies) drawRacer(sim.byId.get(id), body.position.x, body.position.y, body.angle, sim.out.has(id));

@@ -14,9 +14,6 @@ html,body{margin:0;background:#070606;color:var(--ink);font-family:var(--serif);
 ::selection{background:rgba(240,177,60,.25)}
 header{padding:34px 16px 20px;text-align:center}
 h1{margin:0;font-weight:400;font-size:30px;letter-spacing:.14em}
-.kicker{margin-top:10px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--grace)}
-.lede{max-width:760px;margin:18px auto 0;padding:0 16px;font-size:15px;line-height:1.75;letter-spacing:.02em;color:var(--ink-dim)}
-.lede em{color:var(--ink-faint)}
 #bar{display:flex;gap:18px;justify-content:center;align-items:center;margin:26px auto 0;padding:0 16px}
 button{
   background:transparent;color:var(--ink);font-family:var(--serif);font-weight:400;font-size:12px;
@@ -28,22 +25,13 @@ button:disabled{color:var(--ink-faint);border-color:rgba(179,144,80,.1);cursor:d
 #status{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-faint);min-width:150px;text-align:center}
 #shell{position:relative;width:100%;max-width:1920px;margin:24px auto 0;aspect-ratio:16/9;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
 #shell iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:transparent}
-ul.notes{max-width:760px;margin:26px auto 0;padding:0 16px 10px;list-style:none;font-size:14px;line-height:1.95;letter-spacing:.02em;color:var(--ink-dim)}
-ul.notes li::before{content:"\2014";color:var(--grace);margin-right:11px}
 footer{padding:30px 16px 54px;text-align:center;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-faint)}
 </style>
 </head>
 <body>
 <header>
   <h1>Meowbles</h1>
-  <div class="kicker">Rolling test &middot; not a release</div>
 </header>
-
-<p class="lede">
-  A knockout drop with no engine behind it. The field, the rounds and the cut are faked in the page
-  so the thing can be looked at. <em>Sixteen cats, four rounds, an even eight and eight on the first
-  cut, then it holds on the winner until you press Restart.</em>
-</p>
 
 <div id="bar">
   <button id="start" disabled>Start</button>
@@ -52,13 +40,6 @@ footer{padding:30px 16px 54px;text-align:center;font-size:11px;letter-spacing:.3
 </div>
 
 <div id="shell"><iframe id="game" src="game/index.html" title="Meowbles"></iframe></div>
-
-<ul class="notes">
-  <li>Eighteen section types, four verbs: deflect, drag, hold and reverse</li>
-  <li>Water slows, trap doors and magnets hold, the seesaw tips, the loop belt flings you sideways</li>
-  <li>A scooper comes out of the wall every so often and launches the first cat it catches</li>
-  <li>The winner arrives as three stills of the fall, then spins in</li>
-</ul>
 
 <footer>ProfGames</footer>
 
