@@ -55,6 +55,7 @@ canvas{position:absolute;left:0;top:0}
 .side .list{display:grid;grid-template-columns:repeat(2,1fr);align-content:flex-start;gap:6px 6px;width:96%;flex:1;overflow:hidden}
 .chip{display:flex;align-items:center;gap:8px;height:50px;min-width:0;overflow:hidden;box-sizing:border-box;padding:0 10px 0 7px;border-radius:2px;font-size:16px;letter-spacing:.04em;animation:pop .35s ease-out}
 .chip canvas{position:static;width:42px;height:auto;display:block;flex:0 0 auto}
+.chip img.badge,#roster .tile img.badge{width:17px;height:17px;flex:0 0 auto;image-rendering:auto}
 .chip span,#roster .tile span{white-space:nowrap;overflow:hidden;text-shadow:0 0 3px rgba(7,6,6,.95);min-width:0;flex:1}
 .chip span i,#roster .tile span i{display:inline-block;font-style:normal;white-space:nowrap}
 span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
@@ -1155,8 +1156,14 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       ctx.strokeStyle = "rgba(7,6,6,.92)";
       ctx.fillStyle = nameColor(racer);
       const ny = sp && sp.head ? -(sp.head.y + sp.head.h / 2) * k - 6 : -size * 0.62;
-      ctx.strokeText(racer.name, 0, ny);
-      ctx.fillText(racer.name, 0, ny);
+      const badges = badgesFor(racer);
+      const bw = badges.length * 20;
+      ctx.strokeText(racer.name, bw / 2, ny);
+      ctx.fillText(racer.name, bw / 2, ny);
+      if (bw) {
+        let bx = -ctx.measureText(racer.name).width / 2 - bw / 2;
+        for (const b of badges) { ctx.drawImage(b, bx, ny - 14, 16, 16); bx += 20; }
+      }
     }
     ctx.rotate(angle * 0.25);
     if (sp && sp.head) ctx.drawImage(sp, -(sp.head.x + sp.head.w / 2) * k, -(sp.head.y + sp.head.h / 2) * k, sp.width * k, sp.height * k);
@@ -1200,6 +1207,34 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   }
 
   let chipArtMissing = false;
+  const badgeArt = {};
+  let badgesAsked = false;
+  function loadBadges() {
+    if (badgesAsked) return;
+    badgesAsked = true;
+    fetch("/api/badges", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => {
+        if (!j) return;
+        for (const k of ["moderator", "vip", "partner"]) {
+          if (!j[k]) continue;
+          const img = new Image();
+          img.onload = () => { badgeArt[k] = img; };
+          img.src = j[k];
+        }
+      })
+      .catch(() => {});
+  }
+
+  function badgesFor(racer) {
+    const out = [];
+    if (!racer || racer.bot) return out;
+    if (racer.mod && badgeArt.moderator) out.push(badgeArt.moderator);
+    else if (racer.vip && badgeArt.vip) out.push(badgeArt.vip);
+    if (racer.partner && badgeArt.partner) out.push(badgeArt.partner);
+    return out;
+  }
+
   function chipFor(racer, cls) {
     const el = document.createElement("div");
     el.className = cls;
@@ -1210,6 +1245,12 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       c.width = sp.width; c.height = sp.height;
       c.getContext("2d").drawImage(sp, 0, 0);
       el.appendChild(c);
+    }
+    for (const b of badgesFor(racer)) {
+      const im = document.createElement("img");
+      im.className = "badge";
+      im.src = b.src;
+      el.appendChild(im);
     }
     const label = document.createElement("span");
     label.appendChild(document.createElement("i"));
@@ -1372,6 +1413,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   lastSidesKey = lastRosterKey = lastLobbyKey = lastCrownKey = "";
   };
 
+  loadBadges();
   poll();
   pollChat();
   requestAnimationFrame(frame);
