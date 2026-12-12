@@ -491,5 +491,20 @@
     ],
     "height": 638
   },
-  "logo": "logo.png"
+  "logo": "logo.png",
+  "announcer": {
+    "gif": "announcer/kitty.gif",
+    "sound": "announcer/meow.mp3",
+    "voice": "kitty",
+    "skin": {
+      "bg": "#ffffff",
+      "color": "#8e3b4d",
+      "border": "3px solid #ffc6fd",
+      "glow": "0 0 18px rgba(255,150,255,0.7),0 0 40px rgba(220,80,220,0.45),0 0 8px rgba(143,32,139,0.5)",
+      "font": "\"Comic Sans MS\",\"Arial Rounded MT\",sans-serif",
+      "fontSize": 46,
+      "imgWidth": 340,
+      "bubbleMaxWidth": 760
+    }
+  }
 }

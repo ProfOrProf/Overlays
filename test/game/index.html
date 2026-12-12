@@ -96,6 +96,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   const W = 1920, H = 1080, R = 24, WALL = 40, TICK = 1000 / 60;
   const ROUND_CAP_TICKS = 150 * 60, CLEAR = 2 * R + 22, STILL_TICKS = 110;
   const WALL_RAIL = 46, WALL_GLOW = 150, WALL_HIT_TICKS = 30, WALL_HIT_GAP = 12, WALL_HIT_CAP = 24;
+  const ANN_SAY = "http://127.0.0.1:8781/say", ANN_HOLD_MS = 3400, ANN_TAIL_MS = 900, ANN_SMACK_ODDS = 0.35, ANN_SMACK_GAP_MS = 22000, ANN_FACT_TICK = 110, ANN_HALFWAY = 0.52;
   const PAW_REACH = 215, PAW_SPAN = 1000, PAW_IN = 30, PAW_REST = 6, PAW_OUT = 12, PAW_GAP = 420;
   const SPAWN_COLS = 20, SPAWN_EDGE = 64, SPAWN_BASE_Y = 250, SPAWN_ROW_GAP = 76;
   const POOL = ["pegs", "squares", "ramps", "gears", "windmills", "diamonds", "pistons", "sliders", "bumpers", "pendulums", "conveyors", "wheel", "trampolines", "spinbars", "water", "trapdoor", "magnet", "seesaw", "loop"];
@@ -138,6 +139,9 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
   const TWITCH_DEFAULT_COLORS = ["#FF0000", "#0000FF", "#008000", "#B22222", "#FF7F50", "#9ACD32", "#FF4500", "#2E8B57", "#DAA520", "#D2691E", "#5F9EA0", "#1E90FF", "#FF69B4", "#8A2BE2", "#00FF7F"];
   let parts = null;
   let pawSpec = null;
+  let annSpec = null;
+  let annUntil = 0;
+  let annSmackUntil = 0;
   let brandArt = "";
   let brandShown = "";
   let chatSeq = 0;
@@ -202,7 +206,8 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       const t = await (await fetch("themes/" + id + "/theme.json", { cache: "no-store" })).json();
       parts = t.parts || null;
       pawSpec = t.paw || null;
-    brandArt = t.logo ? "themes/" + id + "/" + t.logo : "";
+      annSpec = t.announcer || null;
+      brandArt = t.logo ? "themes/" + id + "/" + t.logo : "";
       if (pawSpec) for (const f of pawSpec.frames) image("themes/" + id + "/" + f);
       const st = t.style || {};
       const root = document.documentElement.style;
@@ -697,7 +702,7 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       roundId: s.roundId, final: s.final, keep: s.keep, engine, course, bodies, byId, tick: 0,
       landed: [], rand, camera: 0, acc: 0, last: performance.now(), done: false, posted: false, out: new Set(),
       event: null, nextEventTick: 260, still: new Map(), held: new Set(), nudges: 0, zoom: 1,
-      sparks: [], wallHit: new Map(),
+      sparks: [], wallHit: new Map(), annFact: false, annStandings: false,
     };
   }
 
@@ -729,7 +734,76 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
     return { steps, top: y };
   }
 
+  function annAsset(name) {
+    return new URL("themes/" + state.theme + "/" + name, document.baseURI).href;
+  }
+
+  function announce(lines) {
+    if (!lines || !lines.length) return false;
+    const now = performance.now();
+    if (now < annUntil) return false;
+    const cue = { perCharMs: 28, steps: lines.map(text => ({ text, holdMs: ANN_HOLD_MS })) };
+    if (annSpec) {
+      if (annSpec.gif) cue.gif = annAsset(annSpec.gif);
+      if (annSpec.sound) cue.sound = annAsset(annSpec.sound);
+      if (annSpec.voice) cue.voice = annSpec.voice;
+      if (annSpec.skin) cue.skin = annSpec.skin;
+    }
+    annUntil = now + lines.length * ANN_HOLD_MS + ANN_TAIL_MS;
+    fetch(ANN_SAY, { method: "POST", headers: { "Content-Type": "text/plain" }, keepalive: true, body: JSON.stringify(cue) }).catch(() => {});
+    return true;
+  }
+
+  function racerName(id) {
+    const r = sim.byId.get(id);
+    return (r && r.name) || "a stray";
+  }
+
+  function fallingOrder() {
+    return [...sim.bodies.entries()].sort((a, b) => b[1].position.y - a[1].position.y).map(e => e[0]);
+  }
+
+  function annStandings() {
+    const order = sim.landed.concat(fallingOrder()).slice(0, 3);
+    if (order.length < 3) return;
+    announce([
+      "Halfway down the chute...",
+      racerName(order[0]) + " is out in front!!!",
+      racerName(order[1]) + " is second!!!",
+      racerName(order[2]) + " is third!!!",
+    ]);
+  }
+
+  function annSmack(names) {
+    if (!names.length || performance.now() < annSmackUntil || sim.rand() > ANN_SMACK_ODDS) return;
+    const who = names[0];
+    const rest = names.length - 1;
+    if (announce([rest > 0
+      ? who + " catches a paw, and takes " + rest + " down with them!!!"
+      : who + " just got smacked!!!"])) annSmackUntil = performance.now() + ANN_SMACK_GAP_MS;
+  }
+
+  function annFact() {
+    const s = state || {};
+    const field = (s.racers || []).length;
+    const left = sim.bodies.size + sim.landed.length;
+    const keep = sim.final ? 1 : sim.keep;
+    const pool = [];
+    if (sim.final) {
+      pool.push("Last fall of the night. One of them takes it all.");
+      pool.push("Whoever hits the bottom first wins the whole thing.");
+    } else {
+      pool.push(left + " cats falling, and only " + keep + " land a spot.");
+      pool.push("For " + (left - keep) + " of them, this is where the night ends.");
+    }
+    if (field) pool.push(field + " cats went into the chute tonight.");
+    if ((s.knockedOut || []).length) pool.push((s.knockedOut || []).length + " have already been knocked out tonight.");
+    pool.push("Nobody has ever out-fallen gravity. They keep trying.");
+    announce([pool[Math.floor(sim.rand() * pool.length)]]);
+  }
+
   function slap(e, step) {
+    const struck = [];
     for (const [id, b] of sim.bodies) {
       if (e.hit.has(id)) continue;
       const dx = b.position.x - step.x, dy = b.position.y - step.y;
@@ -744,7 +818,9 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
         y: b.velocity.y + (uy * 8 - 7) * f,
       });
       Body.setAngularVelocity(b, b.angularVelocity - e.side * 0.55 * f);
+      struck.push(racerName(id));
     }
+    annSmack(struck);
   }
 
   function runEvent() {
@@ -898,6 +974,11 @@ span.roll i{animation:roll var(--rolldur) ease-in-out infinite alternate}
       }
     }
     sim.sparks = sim.sparks.filter(k => sim.tick - k.tick < WALL_HIT_TICKS).slice(-WALL_HIT_CAP);
+    if (!sim.annFact && sim.tick >= ANN_FACT_TICK) { sim.annFact = true; annFact(); }
+    if (!sim.annStandings && !sim.done) {
+      const front = sim.landed.length ? sim.course.finishY : Math.max(0, ...[...sim.bodies.values()].map(b => b.position.y));
+      if (front > SPAWN_BASE_Y + (sim.course.finishY - SPAWN_BASE_Y) * ANN_HALFWAY) { sim.annStandings = true; annStandings(); }
+    }
     const enough = sim.final ? sim.landed.length >= 1 : sim.landed.length >= sim.keep;
     if ((enough || sim.tick >= ROUND_CAP_TICKS) && !sim.done) finishRound();
   }
